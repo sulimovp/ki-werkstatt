@@ -1,0 +1,24 @@
+name: ki-werkstatt
+area: teaching
+stage: teaching
+summary: >-
+  An extra 90-minute session for PROG1 students and a repository they can read or hand to their own AI:
+  agentic setup, attention and fresh chats, skills and rules, fresh checks, prototypes and architecture.
+venue: null
+deadline: null
+next_gate: null
+best_result: null
+next_action: >-
+  Pavel tests both Arduino sketches on real hardware before the session; the repository goes to GitHub
+  under sulimovp for students.
+blocked_on: null
+runs: null
+links:
+  spun_out_of: null
+  feeds: []
+  uses: [inf-prog-master]
+  supersedes: []
+frozen: false
+plan: lektion/ablauf_dozent.md
+updated: 2026-12-11
+updated_by: week 14 session (course-style restyle with DE/EN and light/dark, checked by a fresh Neon, committed)

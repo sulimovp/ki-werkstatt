@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="de" data-locale="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-title-de="PROG1 · Wie ein Sprachmodell liest (Attention)" data-title-en="PROG1 · How a Language Model Reads (Attention)">PROG1 · Wie ein Sprachmodell liest (Attention)</title>
+<style>
+:root {
+  --paper: #f3f3ee;
+  --surface: #fbfbf7;
+  --surface-muted: #eae9e0;
+  --ink: #1a1a18;
+  --ink-2: #5f5f56;
+  --ink-3: #8b8b81;
+  --line: #dcdbd1;
+  --line-strong: #c2c0b4;
+  --primary: #3d7a5d;
+  --primary-hover: #2f6349;
+  --primary-light: rgb(61 122 93 / 0.12);
+  --warning: #8a6214;
+  --warning-light: rgb(138 98 20 / 0.12);
+  --danger: #a5483a;
+  --blue: #2f5f8a;
+  --blue-light: rgb(47 95 138 / 0.12);
+  --code-bg: #eeede5;
+  --shadow: 0 1px 1px rgb(26 26 24 / 0.04);
+  --shadow-lg: 0 2px 8px rgb(26 26 24 / 0.07);
+  --seg-ink: #fbfbf7;
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --measure: 72ch;
+  --track-tight: -0.022em;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur: 180ms;
+
+  --font-sans: "Geist", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+  --fs-display: clamp(1.7rem, 1.35rem + 1.4vw, 2.35rem);
+  --fs-h2: clamp(1.2rem, 1.1rem + 0.45vw, 1.45rem);
+  --fs-sm: 0.875rem;
+  --fs-micro: 0.78rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121211;
+    --surface: #1a1a18;
+    --surface-muted: #232320;
+    --ink: #ecece6;
+    --ink-2: #9b9b93;
+    --ink-3: #7d7d74;
+    --line: #33332f;
+    --line-strong: #45453f;
+    --primary: #7fb79a;
+    --primary-hover: #9ccbb2;
+    --primary-light: rgb(127 183 154 / 0.16);
+    --warning: #d9ae52;
+    --warning-light: rgb(217 174 82 / 0.16);
+    --danger: #e08a7c;
+    --blue: #8db8e0;
+    --blue-light: rgb(141 184 224 / 0.16);
+    --code-bg: #1f1f1c;
+    --shadow: 0 1px 1px rgb(0 0 0 / 0.4);
+    --shadow-lg: 0 2px 8px rgb(0 0 0 / 0.5);
+    --seg-ink: #111110;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #121211;
+  --surface: #1a1a18;
+  --surface-muted: #232320;
+  --ink: #ecece6;
+  --ink-2: #9b9b93;
+  --ink-3: #7d7d74;
+  --line: #33332f;
+  --line-strong: #45453f;
+  --primary: #7fb79a;
+  --primary-hover: #9ccbb2;
+  --primary-light: rgb(127 183 154 / 0.16);
+  --warning: #d9ae52;
+  --warning-light: rgb(217 174 82 / 0.16);
+  --danger: #e08a7c;
+  --blue: #8db8e0;
+  --blue-light: rgb(141 184 224 / 0.16);
+  --code-bg: #1f1f1c;
+  --shadow: 0 1px 1px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 2px 8px rgb(0 0 0 / 0.5);
+  --seg-ink: #111110;
+}
+
+[data-locale="de"] [data-locale-show="en"],
+[data-locale="en"] [data-locale-show="de"] { display: none !important; }
+html:not([data-locale]) [data-locale-show="en"] { display: none !important; }
+
+* { box-sizing: border-box; }
+html { color-scheme: light dark; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-inline: 20px; }
+
+h1, h2 {
+  font-family: var(--font-sans);
+  font-weight: 650;
+  letter-spacing: var(--track-tight);
+  text-wrap: balance;
+  margin: 0;
+}
+
+code {
+  font-family: var(--font-mono);
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  padding: 0 5px;
+  font-size: 0.875em;
+}
+
+button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+/* ---------- control bar ---------- */
+
+.controls {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+
+.controls .wrap {
+  padding-block: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.controls-tag {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--ink-3);
+  margin-right: auto;
+  letter-spacing: 0.04em;
+}
+
+.langswitch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.langswitch button {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease);
+}
+
+.langswitch button[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--seg-ink);
+  font-weight: 500;
+}
+
+/* ---------- masthead ---------- */
+
+.masthead {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.masthead .wrap {
+  padding-block: 30px 24px;
+  display: grid;
+  gap: 10px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+h1 { font-size: var(--fs-display); line-height: 1.12; }
+
+.standfirst {
+  font-size: 1.04rem;
+  color: var(--ink-2);
+  margin: 0;
+  max-width: var(--measure);
+}
+
+/* ---------- panels ---------- */
+
+main.wrap { padding-block: 24px 52px; }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.panel-head h2 { font-size: var(--fs-h2); }
+
+.badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+
+.badge-toy {
+  background: var(--warning-light);
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 30%, transparent);
+}
+
+.badge-real {
+  background: var(--primary-light);
+  color: var(--primary);
+  border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+.lead {
+  margin: 0 0 14px;
+  color: var(--ink-2);
+  font-size: 0.96rem;
+  max-width: var(--measure);
+}
+
+/* ---------- Panel A: tokens and bars ---------- */
+
+.token-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+
+.tok-btn {
+  border: 1px solid var(--line-strong);
+  background: var(--surface-muted);
+  color: var(--ink);
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+  cursor: pointer;
+  transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.tok-btn:hover { transform: translateY(-1px); border-color: var(--primary); color: var(--primary); }
+
+.tok-btn.active {
+  background: var(--primary);
+  color: var(--seg-ink);
+  border-color: var(--primary);
+  font-weight: 600;
+}
+
+.bars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.bar-col {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 8px 6px;
+  text-align: center;
+  background: var(--paper);
+}
+
+.bar-col.future {
+  background: var(--surface-muted);
+  color: var(--ink-2);
+  border-style: dashed;
+}
+
+.bar-track {
+  height: 96px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--surface-muted);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  margin: 6px 0;
+}
+
+.bar-fill {
+  width: 100%;
+  background: var(--primary);
+  transition: height var(--dur) var(--ease);
+}
+
+.bar-pct {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-word { font-size: var(--fs-sm); word-break: break-word; }
+
+.explain-box {
+  margin-top: 16px;
+  padding: 12px 15px;
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--primary);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+.explain-box strong { color: var(--ink); }
+
+/* ---------- Panel B: dilution slider ---------- */
+
+.slider-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin: 12px 0 16px;
+}
+
+.slider-row label { font-size: 0.95rem; font-weight: 600; }
+
+.slider-row input[type="range"] {
+  flex: 1;
+  min-width: 200px;
+  accent-color: var(--primary);
+}
+
+#ballastLabel {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  padding: 3px 9px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.kpi {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  background: var(--paper);
+}
+
+.kpi-label { font-size: 0.82rem; color: var(--ink-2); }
+
+.kpi-val {
+  font-family: var(--font-mono);
+  font-size: 1.45rem;
+  font-weight: 650;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-val.accent { color: var(--primary); }
+.kpi-val.warn { color: var(--warning); }
+.kpi-val.good { color: var(--blue); }
+
+.stacked {
+  height: 32px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  display: flex;
+  border: 1px solid var(--line);
+  margin: 10px 0;
+}
+
+.seg-rule, .seg-ballast, .seg-recent {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  color: var(--seg-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.seg-rule { background: var(--primary); }
+.seg-ballast { background: var(--warning); }
+.seg-recent { background: var(--blue); }
+
+/* ---------- Panel C: real GPT-2 ---------- */
+
+.scenario-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.tab-btn {
+  border: 1px solid var(--line-strong);
+  background: var(--surface-muted);
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.tab-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+.tab-btn.active {
+  background: var(--primary);
+  color: var(--seg-ink);
+  border-color: var(--primary);
+  font-weight: 600;
+}
+
+.tok-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 12px;
+}
+
+.tok-chip {
+  padding: 4px 7px;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.tok-chip sup {
+  font-size: 0.72em;
+  color: var(--ink);
+  margin-left: 2px;
+}
+
+.tok-chip.is-rule { border-color: color-mix(in srgb, var(--primary) 65%, var(--line)); }
+.tok-chip.is-ballast { border-color: color-mix(in srgb, var(--warning) 65%, var(--line)); }
+.tok-chip.is-question { border-color: color-mix(in srgb, var(--blue) 65%, var(--line)); }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--ink-2);
+  margin-top: 12px;
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<nav class="controls" aria-label="Seitensteuerung" data-aria-de="Seitensteuerung" data-aria-en="Page controls">
+  <div class="wrap">
+    <span class="controls-tag">
+      <span data-locale-show="de">PROG1 · KI-Werkstatt · Block 2</span>
+      <span data-locale-show="en">PROG1 · AI Workshop · Block 2</span>
+    </span>
+    <div class="langswitch" role="group" aria-label="Sprache" data-aria-de="Sprache" data-aria-en="Language">
+      <button type="button" id="btn-de" aria-pressed="true">DE</button>
+      <button type="button" id="btn-en" aria-pressed="false">EN</button>
+    </div>
+    <div class="langswitch" role="group" aria-label="Farbschema" data-aria-de="Farbschema" data-aria-en="Colour theme">
+      <button type="button" id="btn-light" aria-pressed="true"><span data-locale-show="de">Hell</span><span data-locale-show="en">Light</span></button>
+      <button type="button" id="btn-dark" aria-pressed="false"><span data-locale-show="de">Dunkel</span><span data-locale-show="en">Dark</span></button>
+    </div>
+  </div>
+</nav>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">
+      <span data-locale-show="de">KI-Werkstatt · Block 2 · Aufmerksamkeit (Attention)</span>
+      <span data-locale-show="en">AI Workshop · Block 2 · Attention</span>
+    </div>
+    <h1>
+      <span data-locale-show="de">Wie ein Sprachmodell liest: Aufmerksamkeit (Attention)</span>
+      <span data-locale-show="en">How a language model reads: attention</span>
+    </h1>
+    <p class="standfirst" data-locale-show="de">Warum ein langes Gespräch frühe Regeln verwässert: zuerst an einem kleinen Spielzeugmodell, dann per Softmax-Regler und schliesslich gemessen an GPT-2.</p>
+    <p class="standfirst" data-locale-show="en">Why a long conversation dilutes early rules: first in a small toy model, then with a softmax slider, and finally measured on GPT-2.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel" id="panel-a">
+    <div class="panel-head">
+      <h2>
+        <span data-locale-show="de">A. Jedes neue Token schaut zurück</span>
+        <span data-locale-show="en">A. Every new token looks back</span>
+      </h2>
+      <span class="badge badge-toy">
+        <span data-locale-show="de">Spielzeugmodell (erfundene Werte)</span>
+        <span data-locale-show="en">Toy model (crafted values)</span>
+      </span>
+    </div>
+    <p class="lead" data-locale-show="de">Klicke ein Wort im Satz an. Das Modell darf beim Lesen nur nach links auf bisherige Tokens schauen. Alle Balken zusammen ergeben durch Softmax genau 100 Prozent.</p>
+    <p class="lead" data-locale-show="en">Click any word in the sentence. While reading, the model can only look left at earlier tokens. Through softmax, all bars add up to exactly 100 percent.</p>
+    <div class="token-row" id="toyTokens" role="group" aria-label="Wort im Beispielsatz wählen" data-aria-de="Wort im Beispielsatz wählen" data-aria-en="Choose a word in the sample sentence"></div>
+    <div class="bars" id="toyBars" aria-label="Aufmerksamkeitsgewichte pro Wort" data-aria-de="Aufmerksamkeitsgewichte pro Wort" data-aria-en="Attention weights per word"></div>
+    <div class="explain-box" id="toyExplain"></div>
+  </section>
+
+  <section class="panel" id="panel-b">
+    <div class="panel-head">
+      <h2>
+        <span data-locale-show="de">B. Warum ein langer Chat die Regel verwässert</span>
+        <span data-locale-show="en">B. Why a long chat dilutes the rule</span>
+      </h2>
+      <span class="badge badge-toy">
+        <span data-locale-show="de">Spielzeugmodell (Softmax-Verdünnung)</span>
+        <span data-locale-show="en">Toy model (softmax dilution)</span>
+      </span>
+    </div>
+    <p class="lead" data-locale-show="de">Alle Aufmerksamkeitsgewichte zusammen bleiben immer 100 Prozent. Schiebe den Regler nach rechts und füge unverwandte Ballast-Wörter hinzu: jedes weitere Ballast-Wort nimmt dem wichtigsten Wort Gewicht weg.</p>
+    <p class="lead" data-locale-show="en">All attention weights always sum to 100 percent. Drag the slider right to add unrelated filler words: every extra filler word takes weight away from the key word.</p>
+    <div class="slider-row">
+      <label for="ballastSlider">
+        <span data-locale-show="de">Unverwandte Ballast-Wörter im selben Chat (je Punkt 0.6):</span>
+        <span data-locale-show="en">Unrelated filler words in the same chat (score 0.6 each):</span>
+      </label>
+      <input type="range" id="ballastSlider" min="0" max="60" step="1" value="20"
+             aria-label="Anzahl Ballast-Wörter" data-aria-de="Anzahl Ballast-Wörter" data-aria-en="Number of filler words">
+      <span id="ballastLabel">20 Ballast-Wörter</span>
+    </div>
+    <div class="stacked" id="diluteStack" role="img" aria-label="Verteilung des Aufmerksamkeitsbudgets" data-aria-de="Verteilung des Aufmerksamkeitsbudgets" data-aria-en="Attention budget split"></div>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">
+          <span data-locale-show="de">Gewicht auf dem wichtigsten Wort (Punkt 2.0)</span>
+          <span data-locale-show="en">Weight on the key word (score 2.0)</span>
+        </div>
+        <div class="kpi-val accent" id="kpiRule">15.5%</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">
+          <span data-locale-show="de">Gewicht verloren an Ballast-Wörter (je Punkt 0.6)</span>
+          <span data-locale-show="en">Weight lost to filler words (score 0.6 each)</span>
+        </div>
+        <div class="kpi-val warn" id="kpiBallast">76.6%</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">
+          <span data-locale-show="de">Gewicht auf den übrigen zwei Wörtern (1.0 und 0.0)</span>
+          <span data-locale-show="en">Weight on the other two words (1.0 and 0.0)</span>
+        </div>
+        <div class="kpi-val good" id="kpiRecent">7.8%</div>
+      </div>
+    </div>
+    <div class="explain-box">
+      <span data-locale-show="de"><strong>Exakt dieselbe Handrechnung wie auf Folie 6 (Softmax):</strong> Ohne Ballast erhalten drei Wörter die Ähnlichkeitspunkte <code>[2.0, 1.0, 0.0]</code>. Mit <code>exp(x)</code> wird daraus <code>[7.39, 2.72, 1.00]</code> (Summe <code>11.11</code>), also <code>66.5%</code>, <code>24.5%</code> und <code>9.0%</code> (zusammen <code>100.0%</code>). Bei <strong>20</strong> unverwandten Ballast-Wörtern mit je <code>exp(0.6) = 1.822</code> kommen <code>20 * 1.822 = 36.44</code> zum Nenner hinzu (neue Summe <code>47.55</code>). Das wichtigste Wort fällt exakt von <code>66.5%</code> auf <code>15.5%</code>, während <code>76.6%</code> an den Ballast gehen. Darum schlägt ein frischer Chat mit einer 10-Zeilen-Übergabe jeden langen Thread.</span>
+      <span data-locale-show="en"><strong>Exact same hand calculation as on slide 6 (softmax):</strong> Without filler, three words get similarity scores <code>[2.0, 1.0, 0.0]</code>. Applying <code>exp(x)</code> gives <code>[7.39, 2.72, 1.00]</code> (sum <code>11.11</code>), which is <code>66.5%</code>, <code>24.5%</code> and <code>9.0%</code> (total <code>100.0%</code>). Adding <strong>20</strong> unrelated filler words at <code>exp(0.6) = 1.822</code> each adds <code>20 * 1.822 = 36.44</code> to the denominator (new sum <code>47.55</code>). The key word drops from <code>66.5%</code> to <code>15.5%</code>, while <code>76.6%</code> goes to filler. That is why a fresh chat with a 10-line handover beats a long thread.</span>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-c">
+    <div class="panel-head">
+      <h2>
+        <span data-locale-show="de">C. Echte Aufmerksamkeitsgewichte aus GPT-2 (124M)</span>
+        <span data-locale-show="en">C. Real attention weights from GPT-2 (124M)</span>
+      </h2>
+      <span class="badge badge-real">
+        <span data-locale-show="de">Echtes Modell, lokal offline berechnet</span>
+        <span data-locale-show="en">Real model, computed offline locally</span>
+      </span>
+    </div>
+    <p class="lead" id="realSubtitle" data-locale-show="de">Mittelwert über alle 12 Schichten und 12 Köpfe von GPT-2. Zwischen einer kurzen Regel am Anfang («Rule: move the queen first.») und der Frage am Schluss («Answer: move the») werden echte unverwandte Notizen eingefügt.</p>
+    <p class="lead" data-locale-show="en">Average across all 12 layers and 12 heads of GPT-2. Real unrelated notes sit between a short rule at the start ("Rule: move the queen first.") and the prompt at the end ("Answer: move the").</p>
+    <div class="scenario-tabs" id="realTabs" role="group" aria-label="GPT-2-Szenario wählen" data-aria-de="GPT-2-Szenario wählen" data-aria-en="Choose a GPT-2 scenario"></div>
+    <div id="realContent"></div>
+  </section>
+</main>
+
+<script src="real_attention_data.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var LOCALE_KEY = 'prog1-locale';
+  var THEME_KEY = 'prog1-theme';
+
+  function readStore(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function writeStore(key, val) {
+    try { localStorage.setItem(key, val); } catch (e) {}
+  }
+
+  function applyLocaleAttrs(locale) {
+    var titleEl = document.querySelector('title');
+    if (titleEl) {
+      var t = titleEl.getAttribute('data-title-' + locale);
+      if (t) document.title = t;
+    }
+    document.querySelectorAll('[data-aria-de][data-aria-en]').forEach(function (el) {
+      el.setAttribute('aria-label', el.getAttribute('data-aria-' + locale));
+    });
+  }
+
+  function setLocale(locale, remember) {
+    if (locale !== 'en' && locale !== 'de') locale = 'de';
+    root.setAttribute('data-locale', locale);
+    root.setAttribute('lang', locale);
+    var btnDe = document.getElementById('btn-de');
+    var btnEn = document.getElementById('btn-en');
+    if (btnDe) btnDe.setAttribute('aria-pressed', String(locale === 'de'));
+    if (btnEn) btnEn.setAttribute('aria-pressed', String(locale === 'en'));
+    applyLocaleAttrs(locale);
+    if (remember) writeStore(LOCALE_KEY, locale);
+    if (typeof window.__PROG1_ON_LOCALE__ === 'function') {
+      window.__PROG1_ON_LOCALE__(locale);
+    }
+  }
+
+  function initialLocale() {
+    var params = new URLSearchParams(window.location.search);
+    var fromUrl = (params.get('lang') || '').toLowerCase();
+    if (fromUrl === 'en' || fromUrl === 'de') return fromUrl;
+    var stored = readStore(LOCALE_KEY);
+    if (stored === 'en' || stored === 'de') return stored;
+    return 'de';
+  }
+
+  function setTheme(theme, remember) {
+    if (theme !== 'light' && theme !== 'dark') theme = 'light';
+    root.setAttribute('data-theme', theme);
+    var btnLight = document.getElementById('btn-light');
+    var btnDark = document.getElementById('btn-dark');
+    if (btnLight) btnLight.setAttribute('aria-pressed', String(theme === 'light'));
+    if (btnDark) btnDark.setAttribute('aria-pressed', String(theme === 'dark'));
+    if (remember) writeStore(THEME_KEY, theme);
+  }
+
+  function initialTheme() {
+    var params = new URLSearchParams(window.location.search);
+    var fromUrl = (params.get('theme') || '').toLowerCase();
+    if (fromUrl === 'light' || fromUrl === 'dark') return fromUrl;
+    var saved = readStore(THEME_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+    var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return prefersDark ? 'dark' : 'light';
+  }
+
+  var btnDe = document.getElementById('btn-de');
+  var btnEn = document.getElementById('btn-en');
+  if (btnDe) btnDe.addEventListener('click', function () { setLocale('de', true); });
+  if (btnEn) btnEn.addEventListener('click', function () { setLocale('en', true); });
+
+  var btnLight = document.getElementById('btn-light');
+  var btnDark = document.getElementById('btn-dark');
+  if (btnLight) btnLight.addEventListener('click', function () { setTheme('light', true); });
+  if (btnDark) btnDark.addEventListener('click', function () { setTheme('dark', true); });
+
+  setTheme(initialTheme(), false);
+  window.__PROG1_SET_LOCALE__ = function (l) { setLocale(l, true); };
+  window.__PROG1_SET_THEME__ = function (th) { setTheme(th, true); };
+
+  function loc() {
+    return root.getAttribute('data-locale') === 'en' ? 'en' : 'de';
+  }
+
+  // ---------- Panel A: Toy causal attention ----------
+
+  var toyTokens = {
+    de: ['Der', 'Springer', 'schlägt', 'die', 'Dame,', 'weil', 'sie', 'ungedeckt', 'steht.'],
+    en: ['The', 'knight', 'takes', 'the', 'queen,', 'since', 'she', 'stands', 'undefended.']
+  };
+  var toyScores = [
+    [2.0],
+    [1.1, 2.2],
+    [0.4, 2.6, 1.5],
+    [0.2, 0.4, 1.8, 1.4],
+    [0.2, 1.1, 2.4, 1.7, 1.6],
+    [0.1, 0.7, 1.9, 0.4, 1.6, 1.3],
+    [0.1, 0.5, 0.6, 1.2, 3.1, 0.9, 1.1],
+    [0.1, 0.4, 0.9, 0.3, 2.5, 0.8, 2.3, 1.4],
+    [0.2, 0.6, 1.1, 0.3, 1.9, 0.7, 1.6, 2.4, 1.3]
+  ];
+  var toyNotes = {
+    de: [
+      'Erstes Token: 100% seines Budgets liegen bei sich selbst.',
+      '«Springer» verknüpft sich mit dem Artikel «Der».',
+      'Das Verb «schlägt» schaut stark zurück auf das Subjekt «Springer».',
+      'Der Artikel «die» richtet sich am Verb «schlägt» aus.',
+      '«Dame» hängt am Verb «schlägt» und am Artikel «die».',
+      '«weil» verbindet den Nebensatz mit der Handlung «schlägt» und der «Dame».',
+      'Schlüsselstelle: Das Pronomen «sie» legt 62.4% seines Gewichts auf «Dame» und nur 4.6% auf «Springer».',
+      '«ungedeckt» bezieht sich auf «Dame» und «sie».',
+      'Am Satzende verbindet «steht» die Eigenschaft «ungedeckt» mit «Dame» und «sie».'
+    ],
+    en: [
+      'First token: 100% of its budget stays on itself.',
+      '"knight" links back to the article "The".',
+      'The verb "takes" looks strongly back to its subject "knight".',
+      'The article "the" aligns with the verb "takes".',
+      '"queen" connects to the verb "takes" and the article "the".',
+      '"since" ties the clause to the action "takes" and the "queen".',
+      'Key point: the pronoun "she" puts 62.4% of its weight on "queen" and only 4.6% on "knight".',
+      '"stands" connects back to "queen" and "she".',
+      'At the end of the sentence, "undefended" ties back to "stands", "queen" and "she".'
+    ]
+  };
+
+  function softmax(arr) {
+    var m = Math.max.apply(null, arr);
+    var exps = arr.map(function (v) { return Math.exp(v - m); });
+    var sum = exps.reduce(function (a, b) { return a + b; }, 0);
+    return exps.map(function (e) { return e / sum; });
+  }
+
+  var selectedToy = 6;
+  var toyTokWrap = document.getElementById('toyTokens');
+  var toyBarsWrap = document.getElementById('toyBars');
+  var toyExplain = document.getElementById('toyExplain');
+
+  function renderToy() {
+    var l = loc();
+    var tokens = toyTokens[l];
+    toyTokWrap.innerHTML = '';
+    tokens.forEach(function (tok, idx) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tok-btn' + (idx === selectedToy ? ' active' : '');
+      b.setAttribute('aria-pressed', String(idx === selectedToy));
+      b.textContent = tok;
+      b.addEventListener('click', function () {
+        selectedToy = idx;
+        renderToy();
+      });
+      toyTokWrap.appendChild(b);
+    });
+
+    var weights = softmax(toyScores[selectedToy]);
+    toyBarsWrap.innerHTML = '';
+    tokens.forEach(function (tok, idx) {
+      var col = document.createElement('div');
+      var isFuture = idx > selectedToy;
+      col.className = 'bar-col' + (isFuture ? ' future' : '');
+      var pct = isFuture ? 0 : weights[idx] * 100;
+      col.title = isFuture
+        ? (l === 'en' ? 'Future token (masked)' : 'Späteres Token (verdeckt)')
+        : (tok + ': ' + pct.toFixed(1) + '%');
+      col.innerHTML =
+        '<div class="bar-pct">' + (isFuture ? '-' : pct.toFixed(1) + '%') + '</div>' +
+        '<div class="bar-track"><div class="bar-fill" style="height:' + pct.toFixed(1) + '%"></div></div>' +
+        '<div class="bar-word">' + escapeHtml(tok) + '</div>';
+      toyBarsWrap.appendChild(col);
+    });
+
+    var totalPct = weights.reduce(function (a, b) { return a + b; }, 0) * 100;
+    var cleanTok = tokens[selectedToy].replace(/[.,]+$/, '');
+    if (l === 'en') {
+      toyExplain.innerHTML =
+        '<strong>Active token "' + escapeHtml(cleanTok) + '":</strong> ' +
+        toyNotes.en[selectedToy] + ' Sum of visible weights: <code>' + totalPct.toFixed(1) + '%</code>.';
+    } else {
+      toyExplain.innerHTML =
+        '<strong>Aktives Token «' + escapeHtml(cleanTok) + '»:</strong> ' +
+        toyNotes.de[selectedToy] + ' Summe der sichtbaren Gewichte: <code>' + totalPct.toFixed(1) + '%</code>.';
+    }
+  }
+
+  // ---------- Panel B: Ballast dilution slider (exact softmax) ----------
+
+  var slider = document.getElementById('ballastSlider');
+  var ballastLabel = document.getElementById('ballastLabel');
+  var diluteStack = document.getElementById('diluteStack');
+  var kpiRule = document.getElementById('kpiRule');
+  var kpiBallast = document.getElementById('kpiBallast');
+  var kpiRecent = document.getElementById('kpiRecent');
+
+  function renderDilution() {
+    var l = loc();
+    var ballastWords = parseInt(slider.value, 10);
+    if (l === 'en') {
+      ballastLabel.textContent = ballastWords === 1 ? '1 filler word' : (ballastWords + ' filler words');
+    } else {
+      ballastLabel.textContent = ballastWords === 1 ? '1 Ballast-Wort' : (ballastWords + ' Ballast-Wörter');
+    }
+
+    // Exact same values as the hand calculation on slide 6:
+    // Key word (2.0), remaining two words (1.0 and 0.0), filler words (0.6 each).
+    var expTop = Math.exp(2.0);
+    var expRest = Math.exp(1.0) + Math.exp(0.0);
+    var expBallast = ballastWords * Math.exp(0.6);
+    var total = expTop + expRest + expBallast;
+
+    var pRule = (expTop / total) * 100;
+    var pBallast = (expBallast / total) * 100;
+    var pRecent = (expRest / total) * 100;
+
+    kpiRule.textContent = pRule.toFixed(1) + '%';
+    kpiBallast.textContent = pBallast.toFixed(1) + '%';
+    kpiRecent.textContent = pRecent.toFixed(1) + '%';
+
+    var lblKey = l === 'en' ? 'Key ' : 'Wichtig ';
+    var lblBallast = l === 'en' ? 'Filler ' : 'Ballast ';
+    var lblRest = l === 'en' ? 'Other ' : 'Rest ';
+    diluteStack.innerHTML =
+      '<div class="seg-rule" style="width:' + pRule.toFixed(2) + '%" title="' + lblKey + pRule.toFixed(1) + '%">' + (pRule >= 11 ? lblKey + pRule.toFixed(1) + '%' : '') + '</div>' +
+      '<div class="seg-ballast" style="width:' + pBallast.toFixed(2) + '%" title="' + lblBallast + pBallast.toFixed(1) + '%">' + (pBallast >= 14 ? lblBallast + pBallast.toFixed(1) + '%' : '') + '</div>' +
+      '<div class="seg-recent" style="width:' + pRecent.toFixed(2) + '%" title="' + lblRest + pRecent.toFixed(1) + '%">' + (pRecent >= 11 ? lblRest + pRecent.toFixed(1) + '%' : '') + '</div>';
+  }
+  slider.addEventListener('input', renderDilution);
+
+  // ---------- Panel C: Real GPT-2 attention ----------
+
+  var realTabs = document.getElementById('realTabs');
+  var realContent = document.getElementById('realContent');
+  var realData = window.REAL_ATTENTION_DATA;
+  var SCENARIO_LABELS_EN = {
+    ballast_0: '0 unrelated messages (fresh chat)',
+    ballast_1: '1 unrelated message in between',
+    ballast_2: '3 unrelated messages in between',
+    ballast_3: '5 unrelated messages in between',
+    de_subwords: 'German sentence in GPT-2 (shows real subword tokens)'
+  };
+  var activeRealId = (realData && Array.isArray(realData.scenarios) && realData.scenarios.length > 0)
+    ? realData.scenarios[0].id
+    : null;
+
+  function escapeHtml(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderReal() {
+    var l = loc();
+    if (!realData || !Array.isArray(realData.scenarios) || realData.scenarios.length === 0) {
+      realTabs.innerHTML = '';
+      realContent.innerHTML = l === 'en'
+        ? '<div class="explain-box">No local GPT-2 data file found (<code>real_attention_data.js</code>). Panels A and B work completely offline as a single file.</div>'
+        : '<div class="explain-box">Keine lokal berechneten Modelldaten gefunden (<code>real_attention_data.js</code>). Die Panels A und B funktionieren vollständig offline als Einzeldatei.</div>';
+      return;
+    }
+
+    realTabs.innerHTML = '';
+    realData.scenarios.forEach(function (sc) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tab-btn' + (sc.id === activeRealId ? ' active' : '');
+      btn.setAttribute('aria-pressed', String(sc.id === activeRealId));
+      btn.textContent = l === 'en' ? (SCENARIO_LABELS_EN[sc.id] || sc.label) : sc.label;
+      btn.addEventListener('click', function () {
+        activeRealId = sc.id;
+        renderReal();
+      });
+      realTabs.appendChild(btn);
+    });
+
+    var sc = realData.scenarios.find(function (x) { return x.id === activeRealId; }) || realData.scenarios[0];
+    if (sc.kind === 'dilution') {
+      var pRule = sc.weight_rule * 100;
+      var pBallast = sc.weight_ballast * 100;
+      var pQ = sc.weight_question * 100;
+      var pQueen = sc.weight_target * 100;
+      var pNext = sc.prob_next_target * 100;
+      var ruleEnd = sc.rule_token_count;
+      var qStart = sc.n_tokens - sc.question_token_count;
+      var maxW = Math.max.apply(null, sc.last_token_weights);
+
+      var chips = '';
+      sc.tokens.forEach(function (tok, i) {
+        var w = sc.last_token_weights[i];
+        var pctMix = Math.round(Math.min(28, 6 + (w / Math.max(maxW, 0.01)) * 22));
+        var cls = i < ruleEnd ? 'is-rule' : (i >= qStart ? 'is-question' : 'is-ballast');
+        var colorVar = i < ruleEnd ? 'var(--primary)' : (i >= qStart ? 'var(--blue)' : 'var(--warning)');
+        var tipPrefix = l === 'en' ? 'Weight: ' : 'Gewicht: ';
+        chips += '<span class="tok-chip ' + cls + '" style="background:color-mix(in srgb, ' + colorVar + ' ' + pctMix + '%, var(--surface))" title="' +
+          tipPrefix + (w * 100).toFixed(2) + '%">' + escapeHtml(tok) + '<sup>' + (w * 100).toFixed(1) + '%</sup></span>';
+      });
+
+      var segRuleLbl = (l === 'en' ? 'Rule ' : 'Regel ') + pRule.toFixed(1) + '%';
+      var segBalWord = l === 'en' ? 'Filler ' : 'Ballast ';
+      var segBalLbl = pBallast >= 10 ? (segBalWord + pBallast.toFixed(1) + '%') : '';
+      var segQLbl = (l === 'en' ? 'Prompt ' : 'Frage ') + pQ.toFixed(1) + '%';
+      var barAria = l === 'en'
+        ? 'GPT-2 attention split across rule, unrelated filler and prompt'
+        : 'GPT-2-Aufmerksamkeitsverteilung auf Regel, Ballast und Frage';
+
+      var k1 = l === 'en' ? 'Attention on rule tokens' : 'Aufmerksamkeit auf Regel-Tokens';
+      var k2 = l === 'en' ? 'Attention on filler' : 'Aufmerksamkeit auf Ballast';
+      var k3 = l === 'en' ? 'Attention on "queen"' : 'Aufmerksamkeit auf «queen»';
+      var k4 = l === 'en' ? 'Prediction P("queen")' : 'Vorhersage P(«queen»)';
+
+      var leg1 = l === 'en' ? ('Rule at start (' + sc.rule_token_count + ' tokens)') : ('Regel am Anfang (' + sc.rule_token_count + ' Tokens)');
+      var leg2 = l === 'en' ? ('Unrelated filler (' + (qStart - ruleEnd) + ' tokens)') : ('Unverwandter Ballast (' + (qStart - ruleEnd) + ' Tokens)');
+      var leg3 = l === 'en' ? ('Prompt at end (' + sc.question_token_count + ' tokens)') : ('Frage am Schluss (' + sc.question_token_count + ' Tokens)');
+      var leg4 = l === 'en'
+        ? ('Total: ' + sc.n_tokens + ' tokens (computed: ' + escapeHtml(realData.generated_at) + ')')
+        : ('Gesamt: ' + sc.n_tokens + ' Tokens (Stand: ' + escapeHtml(realData.generated_at) + ')');
+
+      realContent.innerHTML =
+        '<div class="stacked" role="img" aria-label="' + barAria + '">' +
+          '<div class="seg-rule" style="width:' + pRule.toFixed(2) + '%" title="' + segRuleLbl + '">' + segRuleLbl + '</div>' +
+          '<div class="seg-ballast" style="width:' + pBallast.toFixed(2) + '%" title="' + segBalWord + pBallast.toFixed(1) + '%">' + segBalLbl + '</div>' +
+          '<div class="seg-recent" style="width:' + pQ.toFixed(2) + '%" title="' + segQLbl + '">' + segQLbl + '</div>' +
+        '</div>' +
+        '<div class="kpi-grid">' +
+          '<div class="kpi"><div class="kpi-label">' + k1 + '</div><div class="kpi-val accent">' + pRule.toFixed(1) + '%</div></div>' +
+          '<div class="kpi"><div class="kpi-label">' + k2 + '</div><div class="kpi-val warn">' + pBallast.toFixed(1) + '%</div></div>' +
+          '<div class="kpi"><div class="kpi-label">' + k3 + '</div><div class="kpi-val accent">' + pQueen.toFixed(1) + '%</div></div>' +
+          '<div class="kpi"><div class="kpi-label">' + k4 + '</div><div class="kpi-val good">' + pNext.toFixed(1) + '%</div></div>' +
+        '</div>' +
+        '<div class="tok-chip-list">' + chips + '</div>' +
+        '<div class="legend">' +
+          '<span><span class="dot" style="background:var(--primary)"></span>' + leg1 + '</span>' +
+          '<span><span class="dot" style="background:var(--warning)"></span>' + leg2 + '</span>' +
+          '<span><span class="dot" style="background:var(--blue)"></span>' + leg3 + '</span>' +
+          '<span>' + leg4 + '</span>' +
+        '</div>';
+    } else {
+      var maxW2 = Math.max.apply(null, sc.last_token_weights);
+      var chips2 = '';
+      sc.tokens.forEach(function (tok, i) {
+        var w = sc.last_token_weights[i];
+        var pctMix = Math.round(Math.min(28, 6 + (w / Math.max(maxW2, 0.01)) * 22));
+        var tipPrefix = l === 'en' ? 'Weight: ' : 'Gewicht: ';
+        chips2 += '<span class="tok-chip is-rule" style="background:color-mix(in srgb, var(--primary) ' + pctMix + '%, var(--surface))" title="' +
+          tipPrefix + (w * 100).toFixed(2) + '%">' + escapeHtml(tok) + '<sup>' + (w * 100).toFixed(1) + '%</sup></span>';
+      });
+      var noteHtml = l === 'en'
+        ? '<p class="lead">Sentence: <strong>' + escapeHtml(sc.text) + '</strong> (' + sc.n_tokens + ' tokens in GPT-2). An English-trained tokenizer splits German words into pieces, and the first token absorbs a large share as an attention sink.</p>'
+        : '<p class="lead">Satz: <strong>' + escapeHtml(sc.text) + '</strong> (' + sc.n_tokens + ' Tokens in GPT-2). Ein englisch trainierter Tokenizer zerlegt deutsche Wörter in Stücke, und das erste Token bindet einen grossen Anteil als Attention-Sink.</p>';
+      realContent.innerHTML = noteHtml + '<div class="tok-chip-list">' + chips2 + '</div>';
+    }
+  }
+
+  window.__PROG1_ON_LOCALE__ = function () {
+    renderToy();
+    renderDilution();
+    renderReal();
+  };
+
+  setLocale(initialLocale(), false);
+  renderToy();
+  renderDilution();
+  renderReal();
+})();
+</script>
+</body>
+</html>

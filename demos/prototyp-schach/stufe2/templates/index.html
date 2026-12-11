@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="de" data-locale="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-title-de="PROG1 · Schach-Puzzle-Duell (Stufe 2: Klassen-Rangliste)" data-title-en="PROG1 · Chess Puzzle Duel (Stage 2: Class Leaderboard)">PROG1 · Schach-Puzzle-Duell (Stufe 2: Klassen-Rangliste)</title>
+<style>
+:root {
+  --paper: #f3f3ee;
+  --surface: #fbfbf7;
+  --surface-muted: #eae9e0;
+  --ink: #1a1a18;
+  --ink-2: #5f5f56;
+  --ink-3: #8b8b81;
+  --line: #dcdbd1;
+  --line-strong: #c2c0b4;
+  --primary: #3d7a5d;
+  --primary-hover: #2f6349;
+  --primary-light: rgb(61 122 93 / 0.10);
+  --warning: #8a6214;
+  --warning-light: rgb(138 98 20 / 0.10);
+  --danger: #a5483a;
+  --danger-light: rgb(165 72 58 / 0.12);
+  --code-bg: #eeede5;
+  --shadow: 0 1px 1px rgb(26 26 24 / 0.04);
+  --shadow-lg: 0 2px 8px rgb(26 26 24 / 0.07);
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --measure: 68ch;
+  --track-tight: -0.022em;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur: 180ms;
+
+  --font-sans: "Geist", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+  --fs-display: clamp(1.7rem, 1.35rem + 1.4vw, 2.35rem);
+  --fs-h2: clamp(1.15rem, 1.06rem + 0.35vw, 1.35rem);
+  --fs-sm: 0.875rem;
+  --fs-micro: 0.78rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121211;
+    --surface: #1a1a18;
+    --surface-muted: #232320;
+    --ink: #ecece6;
+    --ink-2: #9b9b93;
+    --ink-3: #7d7d74;
+    --line: #33332f;
+    --line-strong: #45453f;
+    --primary: #7fb79a;
+    --primary-hover: #9ccbb2;
+    --primary-light: rgb(127 183 154 / 0.14);
+    --warning: #d9ae52;
+    --warning-light: rgb(217 174 82 / 0.14);
+    --danger: #e08a7c;
+    --danger-light: rgb(224 138 124 / 0.16);
+    --code-bg: #1f1f1c;
+    --shadow: 0 1px 1px rgb(0 0 0 / 0.4);
+    --shadow-lg: 0 2px 8px rgb(0 0 0 / 0.5);
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #121211;
+  --surface: #1a1a18;
+  --surface-muted: #232320;
+  --ink: #ecece6;
+  --ink-2: #9b9b93;
+  --ink-3: #7d7d74;
+  --line: #33332f;
+  --line-strong: #45453f;
+  --primary: #7fb79a;
+  --primary-hover: #9ccbb2;
+  --primary-light: rgb(127 183 154 / 0.14);
+  --warning: #d9ae52;
+  --warning-light: rgb(217 174 82 / 0.14);
+  --danger: #e08a7c;
+  --danger-light: rgb(224 138 124 / 0.16);
+  --code-bg: #1f1f1c;
+  --shadow: 0 1px 1px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 2px 8px rgb(0 0 0 / 0.5);
+}
+
+[data-locale="de"] [data-locale-show="en"],
+[data-locale="en"] [data-locale-show="de"] { display: none !important; }
+html:not([data-locale]) [data-locale-show="en"] { display: none !important; }
+
+* { box-sizing: border-box; }
+html { color-scheme: light dark; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-inline: 20px; }
+
+h1, h2 {
+  font-family: var(--font-sans);
+  font-weight: 650;
+  letter-spacing: var(--track-tight);
+  text-wrap: balance;
+  margin: 0;
+}
+
+code {
+  font-family: var(--font-mono);
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  padding: 0 5px;
+  font-size: 0.875em;
+}
+
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+/* ---------- control bar ---------- */
+
+.controls {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+
+.controls .wrap {
+  padding-block: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.controls-tag {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--ink-3);
+  margin-right: auto;
+  letter-spacing: 0.04em;
+}
+
+.langswitch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.langswitch button {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease);
+}
+
+.langswitch button[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--paper);
+  font-weight: 500;
+}
+
+:root[data-theme="dark"] .langswitch button[aria-pressed="true"] { color: #111110; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .langswitch button[aria-pressed="true"] { color: #111110; }
+}
+
+/* ---------- masthead ---------- */
+
+.masthead {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.masthead .wrap {
+  padding-block: 30px 24px;
+  display: grid;
+  gap: 10px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+h1 { font-size: var(--fs-display); line-height: 1.12; }
+
+.standfirst {
+  font-size: 1.04rem;
+  color: var(--ink-2);
+  margin: 0;
+  max-width: var(--measure);
+}
+
+/* ---------- cards and form ---------- */
+
+main.wrap { padding-block: 24px 48px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.card h2 {
+  font-size: var(--fs-h2);
+  margin-bottom: 12px;
+}
+
+label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-2);
+  margin: 14px 0 5px;
+}
+
+input, select {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+}
+
+button.submit-btn {
+  margin-top: 16px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  background: var(--primary);
+  color: var(--paper);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-sm);
+  padding: 9px 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+button.submit-btn:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+:root[data-theme="dark"] button.submit-btn,
+:root[data-theme="dark"] button.submit-btn:hover { color: #111110; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) button.submit-btn,
+  :root:not([data-theme="light"]) button.submit-btn:hover { color: #111110; }
+}
+
+.msg {
+  margin-top: 12px;
+  font-size: var(--fs-sm);
+  min-height: 1.4em;
+}
+
+.msg.ok {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-light);
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+  color: var(--primary);
+}
+
+.msg.err {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-light);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  color: var(--danger);
+}
+
+/* ---------- table ---------- */
+
+.tablewrap { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+th, td {
+  text-align: left;
+  padding: 8px 10px 8px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+th {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+td.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+td.empty-cell { color: var(--ink-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<nav class="controls" aria-label="Seitensteuerung" data-aria-de="Seitensteuerung" data-aria-en="Page controls">
+  <div class="wrap">
+    <span class="controls-tag">
+      <span data-locale-show="de">PROG1 · KI-Werkstatt · Stufe 2</span>
+      <span data-locale-show="en">PROG1 · AI Workshop · Stage 2</span>
+    </span>
+    <div class="langswitch" role="group" aria-label="Sprache" data-aria-de="Sprache" data-aria-en="Language">
+      <button type="button" id="btn-de" aria-pressed="true">DE</button>
+      <button type="button" id="btn-en" aria-pressed="false">EN</button>
+    </div>
+    <div class="langswitch" role="group" aria-label="Farbschema" data-aria-de="Farbschema" data-aria-en="Colour theme">
+      <button type="button" id="btn-light" aria-pressed="true"><span data-locale-show="de">Hell</span><span data-locale-show="en">Light</span></button>
+      <button type="button" id="btn-dark" aria-pressed="false"><span data-locale-show="de">Dunkel</span><span data-locale-show="en">Dark</span></button>
+    </div>
+  </div>
+</nav>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">
+      <span data-locale-show="de">KI-Werkstatt · Block 5 · Flask + SQLite</span>
+      <span data-locale-show="en">AI Workshop · Block 5 · Flask + SQLite</span>
+    </div>
+    <h1>
+      <span data-locale-show="de">Schach-Puzzle-Duell: Klassen-Rangliste (Stufe 2)</span>
+      <span data-locale-show="en">Chess Puzzle Duel: class leaderboard (Stage 2)</span>
+    </h1>
+    <p class="standfirst" data-locale-show="de">Gemeinsame Daten in SQLite nach <code>ARCHITEKTUR.md</code> statt lokalem Browserspeicher.</p>
+    <p class="standfirst" data-locale-show="en">Shared SQLite storage following <code>ARCHITEKTUR.md</code> in place of local browser storage.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <section class="card">
+      <h2>
+        <span data-locale-show="de">Gelöstes Puzzle eintragen</span>
+        <span data-locale-show="en">Submit a solved puzzle</span>
+      </h2>
+      <form id="scoreForm">
+        <label for="playerName">
+          <span data-locale-show="de">Dein Name (2 bis 24 Zeichen)</span>
+          <span data-locale-show="en">Your name (2 to 24 characters)</span>
+        </label>
+        <input id="playerName" name="player_name" required minlength="2" maxlength="24"
+               placeholder="z. B. Lea" data-placeholder-de="z. B. Lea" data-placeholder-en="e.g. Lea">
+
+        <label for="puzzleSelect">
+          <span data-locale-show="de">Aufgabe</span>
+          <span data-locale-show="en">Puzzle</span>
+        </label>
+        <select id="puzzleSelect" name="puzzle_id">
+          {% for p in puzzles %}
+          <option value="{{ p.id }}"
+                  data-label-de="{{ p.id }}: {{ p.title }} (Rating {{ p.rating }})"
+                  data-label-en="{{ p.id }}: {{ p.title_en or p.title }} (Rating {{ p.rating }})">{{ p.id }}: {{ p.title }} (Rating {{ p.rating }})</option>
+          {% endfor %}
+        </select>
+
+        <label for="elapsedMs">
+          <span data-locale-show="de">Zeit in Millisekunden</span>
+          <span data-locale-show="en">Time in milliseconds</span>
+        </label>
+        <input id="elapsedMs" name="elapsed_ms" type="number" min="100" max="600000" value="4200" required>
+
+        <button class="submit-btn" type="submit">
+          <span data-locale-show="de">Ergebnis speichern</span>
+          <span data-locale-show="en">Save score</span>
+        </button>
+      </form>
+      <div class="msg" id="formMsg" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span data-locale-show="de">Klassen-Rangliste</span>
+        <span data-locale-show="en">Class leaderboard</span>
+      </h2>
+      <div class="tablewrap">
+        <table aria-label="Klassen-Rangliste" data-aria-de="Klassen-Rangliste" data-aria-en="Class leaderboard">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th><span data-locale-show="de">Name</span><span data-locale-show="en">Name</span></th>
+              <th><span data-locale-show="de">Gelöst</span><span data-locale-show="en">Solved</span></th>
+              <th><span data-locale-show="de">Schnitt (ms)</span><span data-locale-show="en">Average (ms)</span></th>
+            </tr>
+          </thead>
+          <tbody id="boardBody">
+            {% for row in leaderboard %}
+            <tr>
+              <td class="num">{{ loop.index }}</td>
+              <td>{{ row.player_name }}</td>
+              <td class="num">{{ row.solved_count }}</td>
+              <td class="num">{{ row.avg_ms }}</td>
+            </tr>
+            {% else %}
+            <tr>
+              <td class="empty-cell" colspan="4">
+                <span data-locale-show="de">Noch keine Einträge gespeichert.</span>
+                <span data-locale-show="en">No entries saved yet.</span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var LOCALE_KEY = 'prog1-locale';
+  var THEME_KEY = 'prog1-theme';
+
+  function readStore(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function writeStore(key, val) {
+    try { localStorage.setItem(key, val); } catch (e) {}
+  }
+
+  var msgState = null;
+
+  function currentLocale() {
+    return root.getAttribute('data-locale') === 'en' ? 'en' : 'de';
+  }
+
+  function renderMsg() {
+    var box = document.getElementById('formMsg');
+    if (!msgState) {
+      box.textContent = '';
+      box.className = 'msg';
+      return;
+    }
+    box.textContent = msgState[currentLocale()];
+    box.className = 'msg ' + msgState.kind;
+  }
+
+  function setMsg(kind, deText, enText) {
+    msgState = { kind: kind, de: deText, en: enText };
+    renderMsg();
+  }
+
+  function updatePuzzleOptions(locale) {
+    var sel = document.getElementById('puzzleSelect');
+    if (!sel) return;
+    Array.prototype.forEach.call(sel.options, function (opt) {
+      var lbl = opt.getAttribute('data-label-' + locale);
+      if (lbl) opt.textContent = lbl;
+    });
+  }
+
+  function applyLocaleAttrs(locale) {
+    var titleEl = document.querySelector('title');
+    if (titleEl) {
+      var t = titleEl.getAttribute('data-title-' + locale);
+      if (t) document.title = t;
+    }
+    document.querySelectorAll('[data-aria-de][data-aria-en]').forEach(function (el) {
+      el.setAttribute('aria-label', el.getAttribute('data-aria-' + locale));
+    });
+    document.querySelectorAll('[data-placeholder-de][data-placeholder-en]').forEach(function (el) {
+      el.setAttribute('placeholder', el.getAttribute('data-placeholder-' + locale));
+    });
+    updatePuzzleOptions(locale);
+    renderMsg();
+  }
+
+  function setLocale(locale, remember) {
+    if (locale !== 'en' && locale !== 'de') locale = 'de';
+    root.setAttribute('data-locale', locale);
+    root.setAttribute('lang', locale);
+    var btnDe = document.getElementById('btn-de');
+    var btnEn = document.getElementById('btn-en');
+    if (btnDe) btnDe.setAttribute('aria-pressed', String(locale === 'de'));
+    if (btnEn) btnEn.setAttribute('aria-pressed', String(locale === 'en'));
+    applyLocaleAttrs(locale);
+    if (remember) writeStore(LOCALE_KEY, locale);
+    if (typeof window.__PROG1_ON_LOCALE__ === 'function') {
+      window.__PROG1_ON_LOCALE__(locale);
+    }
+  }
+
+  function initialLocale() {
+    var params = new URLSearchParams(window.location.search);
+    var fromUrl = (params.get('lang') || '').toLowerCase();
+    if (fromUrl === 'en' || fromUrl === 'de') return fromUrl;
+    var stored = readStore(LOCALE_KEY);
+    if (stored === 'en' || stored === 'de') return stored;
+    return 'de';
+  }
+
+  function setTheme(theme, remember) {
+    if (theme !== 'light' && theme !== 'dark') theme = 'light';
+    root.setAttribute('data-theme', theme);
+    var btnLight = document.getElementById('btn-light');
+    var btnDark = document.getElementById('btn-dark');
+    if (btnLight) btnLight.setAttribute('aria-pressed', String(theme === 'light'));
+    if (btnDark) btnDark.setAttribute('aria-pressed', String(theme === 'dark'));
+    if (remember) writeStore(THEME_KEY, theme);
+  }
+
+  function initialTheme() {
+    var params = new URLSearchParams(window.location.search);
+    var fromUrl = (params.get('theme') || '').toLowerCase();
+    if (fromUrl === 'light' || fromUrl === 'dark') return fromUrl;
+    var saved = readStore(THEME_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+    var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return prefersDark ? 'dark' : 'light';
+  }
+
+  var btnDe = document.getElementById('btn-de');
+  var btnEn = document.getElementById('btn-en');
+  if (btnDe) btnDe.addEventListener('click', function () { setLocale('de', true); });
+  if (btnEn) btnEn.addEventListener('click', function () { setLocale('en', true); });
+
+  var btnLight = document.getElementById('btn-light');
+  var btnDark = document.getElementById('btn-dark');
+  if (btnLight) btnLight.addEventListener('click', function () { setTheme('light', true); });
+  if (btnDark) btnDark.addEventListener('click', function () { setTheme('dark', true); });
+
+  setTheme(initialTheme(), false);
+  setLocale(initialLocale(), false);
+  window.__PROG1_SET_LOCALE__ = function (loc) { setLocale(loc, true); };
+  window.__PROG1_SET_THEME__ = function (th) { setTheme(th, true); };
+
+  function renderLeaderboard(rows) {
+    var tbody = document.getElementById('boardBody');
+    tbody.innerHTML = '';
+    if (!rows || rows.length === 0) {
+      var trEmpty = document.createElement('tr');
+      var tdEmpty = document.createElement('td');
+      tdEmpty.colSpan = 4;
+      tdEmpty.className = 'empty-cell';
+      var spDe = document.createElement('span');
+      spDe.setAttribute('data-locale-show', 'de');
+      spDe.textContent = 'Noch keine Einträge gespeichert.';
+      var spEn = document.createElement('span');
+      spEn.setAttribute('data-locale-show', 'en');
+      spEn.textContent = 'No entries saved yet.';
+      tdEmpty.appendChild(spDe);
+      tdEmpty.appendChild(spEn);
+      trEmpty.appendChild(tdEmpty);
+      tbody.appendChild(trEmpty);
+      return;
+    }
+    rows.forEach(function (row, idx) {
+      var tr = document.createElement('tr');
+      var cells = [
+        { val: String(idx + 1), cls: 'num' },
+        { val: row.player_name, cls: '' },
+        { val: String(row.solved_count), cls: 'num' },
+        { val: String(row.avg_ms), cls: 'num' }
+      ];
+      cells.forEach(function (cell) {
+        var td = document.createElement('td');
+        if (cell.cls) td.className = cell.cls;
+        td.textContent = cell.val;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.getElementById('scoreForm').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    var body = {
+      player_name: document.getElementById('playerName').value,
+      puzzle_id: document.getElementById('puzzleSelect').value,
+      elapsed_ms: parseInt(document.getElementById('elapsedMs').value, 10)
+    };
+    try {
+      var resp = await fetch('/api/scores', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      var data = await resp.json();
+      if (!resp.ok) {
+        var errDe = 'Fehler: ' + (data.error || resp.status);
+        var errEn = 'Error: ' + (data.error_en || data.error || resp.status);
+        setMsg('err', errDe, errEn);
+        return;
+      }
+      var okDe = data.message || ('Gespeichert für ' + data.saved.player_name + '.');
+      var okEn = data.message_en || ('Saved for ' + data.saved.player_name + '.');
+      setMsg('ok', okDe, okEn);
+      renderLeaderboard(data.leaderboard);
+    } catch (err) {
+      setMsg(
+        'err',
+        'Server nicht erreichbar. Starte zuerst den lokalen Flask-Server.',
+        'Server unreachable. Start the local Flask server first.'
+      );
+    }
+  });
+})();
+</script>
+</body>
+</html>

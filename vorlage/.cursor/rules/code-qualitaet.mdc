@@ -1,0 +1,11 @@
+---
+description: Python-Qualität ohne Krücken und mit echten Tests
+globs: "**/*.py"
+---
+
+# Python-Qualität
+
+- Halte Code lesbar und einfach (Standardbibliothek bevorzugen, klare Funktionsnamen, kurze Funktionen).
+- Kein breites `except Exception`, das Fehler still verschluckt; behandle nur bekannte Randfälle gezielt.
+- Keine fest einprogrammierten Sonderfall-Listen oder blinden Retry-Schleifen, wenn eine allgemeine Regel oder sauberes Filtern die Ursache löst.
+- Nach jeder Änderung an Python-Code führe `python -m pytest -q` (oder das Skript direkt) aus und prüfe die echte Ausgabe.

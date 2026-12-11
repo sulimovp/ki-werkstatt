@@ -1,0 +1,18 @@
+# Build artifacts and verification outputs (keep on disk for review, do not commit)
+_shots/
+_tools/
+_student_test/
+PROGRESS.md
+
+# Python caches and test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Local databases and secrets
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.*

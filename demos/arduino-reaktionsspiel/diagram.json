@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "author": "KI-Werkstatt PROG1",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-arduino-uno", "id": "uno", "top": 40, "left": 20, "attrs": {} },
+    { "type": "wokwi-led", "id": "led1", "top": -60, "left": 180, "attrs": { "color": "green" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": 10, "left": 180, "attrs": { "value": "220" } },
+    { "type": "wokwi-pushbutton", "id": "btn1", "top": -60, "left": 280, "attrs": { "color": "blue", "label": "Start / Reaktion" } },
+    { "type": "wokwi-buzzer", "id": "bz1", "top": -75, "left": 60, "attrs": { "volume": "0.2" } }
+  ],
+  "connections": [
+    [ "uno:8", "r1:1", "green", [ "v-18" ] ],
+    [ "r1:2", "led1:A", "green", [ "v0" ] ],
+    [ "led1:C", "uno:GND.1", "black", [ "v20", "h-60" ] ],
+    [ "uno:2", "btn1:1.l", "blue", [ "v-30", "h40" ] ],
+    [ "btn1:2.r", "uno:GND.2", "black", [ "h20", "v130" ] ],
+    [ "uno:9", "bz1:2", "orange", [ "v-25" ] ],
+    [ "bz1:1", "uno:GND.1", "black", [ "v15" ] ]
+  ],
+  "dependencies": {}
+}

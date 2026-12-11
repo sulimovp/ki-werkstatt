@@ -1,0 +1,2267 @@
+<!doctype html>
+<html lang="de" data-locale="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-title-de="PROG1 · KI-Werkstatt: Vom ersten Satz zur sauberen Architektur" data-title-en="PROG1 · AI Workshop: From First Sentence to Clean Architecture">PROG1 · KI-Werkstatt: Vom ersten Satz zur sauberen Architektur</title>
+<style>
+:root {
+  --paper: #f3f3ee;
+  --surface: #fbfbf7;
+  --surface-muted: #eae9e0;
+  --ink: #1a1a18;
+  --ink-2: #5f5f56;
+  --ink-3: #8b8b81;
+  --line: #dcdbd1;
+  --line-strong: #c2c0b4;
+  --primary: #3d7a5d;
+  --primary-hover: #2f6349;
+  --primary-light: rgb(61 122 93 / 0.10);
+  --warning: #8a6214;
+  --warning-light: rgb(138 98 20 / 0.11);
+  --danger: #a5483a;
+  --danger-light: rgb(165 72 58 / 0.11);
+  --blue: #2f5f8a;
+  --blue-light: rgb(47 95 138 / 0.11);
+  --code-bg: #eeede5;
+  --shadow-lg: 0 2px 10px rgb(26 26 24 / 0.08);
+  --on-primary: #fbfbf7;
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --track-tight: -0.022em;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur: 180ms;
+
+  --font-sans: "Geist", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121211;
+    --surface: #1a1a18;
+    --surface-muted: #232320;
+    --ink: #ecece6;
+    --ink-2: #9b9b93;
+    --ink-3: #7d7d74;
+    --line: #33332f;
+    --line-strong: #45453f;
+    --primary: #7fb79a;
+    --primary-hover: #9ccbb2;
+    --primary-light: rgb(127 183 154 / 0.15);
+    --warning: #d9ae52;
+    --warning-light: rgb(217 174 82 / 0.15);
+    --danger: #e08a7c;
+    --danger-light: rgb(224 138 124 / 0.16);
+    --blue: #8db8e0;
+    --blue-light: rgb(141 184 224 / 0.16);
+    --code-bg: #1f1f1c;
+    --shadow-lg: 0 2px 12px rgb(0 0 0 / 0.55);
+    --on-primary: #111110;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #121211;
+  --surface: #1a1a18;
+  --surface-muted: #232320;
+  --ink: #ecece6;
+  --ink-2: #9b9b93;
+  --ink-3: #7d7d74;
+  --line: #33332f;
+  --line-strong: #45453f;
+  --primary: #7fb79a;
+  --primary-hover: #9ccbb2;
+  --primary-light: rgb(127 183 154 / 0.15);
+  --warning: #d9ae52;
+  --warning-light: rgb(217 174 82 / 0.15);
+  --danger: #e08a7c;
+  --danger-light: rgb(224 138 124 / 0.16);
+  --blue: #8db8e0;
+  --blue-light: rgb(141 184 224 / 0.16);
+  --code-bg: #1f1f1c;
+  --shadow-lg: 0 2px 12px rgb(0 0 0 / 0.55);
+  --on-primary: #111110;
+}
+
+[data-locale="de"] [data-locale-show="en"],
+[data-locale="en"] [data-locale-show="de"] { display: none !important; }
+html:not([data-locale]) [data-locale-show="en"] { display: none !important; }
+
+* { box-sizing: border-box; }
+html { color-scheme: light dark; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.stage {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px 54px;
+}
+
+.deck-frame {
+  position: relative;
+  width: min(1240px, 100%);
+  height: min(656px, calc(100vh - 68px));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.slide {
+  display: none;
+  width: 100%;
+  height: 100%;
+  padding: 24px 38px 20px;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+
+.slide.active { display: flex; }
+
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin: 0 0 6px;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-sans);
+  font-weight: 650;
+  letter-spacing: var(--track-tight);
+  text-wrap: balance;
+}
+
+h1 {
+  margin: 0 0 14px;
+  font-size: 38px;
+  line-height: 1.14;
+  color: var(--ink);
+}
+
+h2 {
+  margin: 0 0 13px;
+  font-size: 27px;
+  line-height: 1.18;
+  color: var(--ink);
+}
+
+h3 {
+  margin: 0 0 8px;
+  font-size: 18.5px;
+  color: var(--primary);
+}
+
+p {
+  margin: 0 0 10px;
+  font-size: 17px;
+  line-height: 1.46;
+}
+
+.muted { color: var(--ink-2); }
+.body16 { font-size: 16px; line-height: 1.43; }
+
+ul, ol {
+  margin: 0 0 10px;
+  padding-left: 22px;
+  font-size: 16.5px;
+  line-height: 1.44;
+}
+
+li { margin-bottom: 6px; }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 6px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 17px;
+  background: var(--paper);
+}
+
+.card.accent { border-left: 3px solid var(--blue); }
+.card.good { border-left: 3px solid var(--primary); }
+.card.warn { border-left: 3px solid var(--warning); }
+.card.bad { border-left: 3px solid var(--danger); }
+
+.card.accent h3 { color: var(--blue); }
+.card.good h3 { color: var(--primary); }
+.card.warn h3 { color: var(--warning); }
+.card.bad h3 { color: var(--danger); }
+
+.pill {
+  display: inline-block;
+  font-family: var(--font-mono);
+  padding: 4px 11px;
+  border-radius: var(--radius-xs);
+  font-size: 14px;
+  font-weight: 500;
+  background: var(--blue-light);
+  border: 1px solid color-mix(in srgb, var(--blue) 30%, transparent);
+  color: var(--blue);
+  margin-right: 8px;
+}
+
+.pill.good {
+  background: var(--primary-light);
+  border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+  color: var(--primary);
+}
+
+.pill.warn {
+  background: var(--warning-light);
+  border-color: color-mix(in srgb, var(--warning) 30%, transparent);
+  color: var(--warning);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+  margin-top: 4px;
+}
+
+table.compact { font-size: 14.5px; }
+
+th, td {
+  text-align: left;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  line-height: 1.32;
+}
+
+table.compact th, table.compact td { padding: 5px 8px; }
+
+th {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-2);
+  background: var(--surface-muted);
+  border-top: 1px solid var(--line);
+  font-weight: 500;
+}
+
+pre {
+  margin: 6px 0 8px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--code-bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1.38;
+  white-space: pre-wrap;
+  overflow: hidden;
+}
+
+pre.dense { font-size: 14px; line-height: 1.33; padding: 9px 12px; }
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  padding: 0 5px;
+  border-radius: var(--radius-xs);
+}
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 7px 0;
+  font-size: 16px;
+}
+
+.bar-lbl {
+  width: 106px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.bar-bg {
+  flex: 1;
+  height: 24px;
+  background: var(--surface-muted);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.bar-in { height: 100%; background: var(--blue); }
+.bar-in.good { background: var(--primary); }
+
+.bar-val {
+  width: 240px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  flex-shrink: 0;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.foot-note {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  color: var(--ink-3);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.slide-center { justify-content: center; }
+.flow-svg { width: 100%; max-height: 175px; margin: 6px 0; }
+
+.strip-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.mini-pill {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--primary);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  background: var(--paper);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+/* ---------- control bar (PROG1 style) ---------- */
+
+.controls {
+  position: fixed;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 5px 12px;
+  box-shadow: var(--shadow-lg);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.nav-btn {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-muted);
+  color: var(--ink);
+  padding: 4px 11px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.nav-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+#counter {
+  min-width: 72px;
+  text-align: center;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.ctrl-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--line);
+}
+
+.langswitch {
+  display: inline-flex;
+  gap: 3px;
+  padding: 2px;
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.langswitch button {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease);
+}
+
+.langswitch button[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 500;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="deck-frame" id="deck">
+
+    <!-- Slide 1 -->
+    <section class="slide slide-center active" data-title-de="Titel" data-title-en="Title">
+      <div class="kicker">
+        <span data-locale-show="de">PROG1 Zusatzsession · ZHAW · 90 Minuten</span>
+        <span data-locale-show="en">PROG1 Extra Session · ZHAW · 90 Minutes</span>
+      </div>
+      <h1>
+        <span data-locale-show="de">KI-Werkstatt: Vom ersten Satz zur sauberen Architektur</span>
+        <span data-locale-show="en">AI Workshop: from first sentence to clean architecture</span>
+      </h1>
+      <p style="font-size:20px; max-width:920px;" data-locale-show="de">
+        Wie du mit ChatGPT, Claude, Gemini/Antigravity und Cursor aus einer eigenen Idee zuerst einen
+        klickbaren Prototyp baust und daraus ein Projekt machst, das echte Nutzer aushält.
+      </p>
+      <p style="font-size:20px; max-width:920px;" data-locale-show="en">
+        How to use ChatGPT, Claude, Gemini/Antigravity and Cursor to turn an idea into a clickable
+        prototype first and then grow it into software real users can rely on.
+      </p>
+      <div style="margin-top:14px;">
+        <span class="pill"><span data-locale-show="de">Roter Faden: Schach-Puzzle-Duell für die Klasse</span><span data-locale-show="en">Running example: Chess Puzzle Duel for the class</span></span>
+        <span class="pill good"><span data-locale-show="de">Alles zum Mitnehmen im Repo</span><span data-locale-show="en">Take-home kit in the repo</span></span>
+        <span class="pill warn"><span data-locale-show="de">Voraussetzung: Python aus PROG1 (V01 bis V14)</span><span data-locale-show="en">Prerequisite: PROG1 Python (V01 to V14)</span></span>
+      </div>
+      <div class="card good" style="margin-top:24px; max-width:880px;">
+        <p style="margin:0;" data-locale-show="de">
+          Am Ende dieser Session kannst du dieses Repository deiner eigenen KI geben und sagen:
+          «Richte mein neues Projekt genau nach dieser Vorlage ein.»
+        </p>
+        <p style="margin:0;" data-locale-show="en">
+          At the end of this session you can point your own AI tool at this repository and say:
+          "Set up my new project following this template."
+        </p>
+      </div>
+      <div class="foot-note">
+        <span><span data-locale-show="de">KI-Werkstatt PROG1</span><span data-locale-show="en">AI Workshop PROG1</span></span>
+        <span><span data-locale-show="de">Folie 1 / 30</span><span data-locale-show="en">Slide 1 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide" data-title-de="Einstieg" data-title-en="Hook">
+      <div class="kicker">
+        <span data-locale-show="de">Block 1 · Einstieg (5 min)</span>
+        <span data-locale-show="en">Block 1 · Opening (5 min)</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Zuerst das fertige Ergebnis: Schach-Puzzle-Duell (Stufe 1)</span>
+        <span data-locale-show="en">First, the finished result: Chess Puzzle Duel (Stage 1)</span>
+      </h2>
+      <div class="grid-2">
+        <div class="card good">
+          <h3><span data-locale-show="de">Live-Demo jetzt im Browser</span><span data-locale-show="en">Live demo right now in the browser</span></h3>
+          <p class="body16" data-locale-show="de">
+            Wir öffnen <code>demos/prototyp-schach/stufe1/index.html</code> offline im Browser und lösen
+            gemeinsam das erste Taktik-Puzzle.
+          </p>
+          <p class="body16" data-locale-show="en">
+            We open <code>demos/prototyp-schach/stufe1/index.html</code> offline in the browser and solve
+            the first tactics puzzle together.
+          </p>
+          <ul class="body16" data-locale-show="de">
+            <li>8 spielbare Aufgaben im Lichess-CC0-Format mit Stellung (FEN, dem Textformat für Schachbretter) und Lösungszug.</li>
+            <li>Sofortiges Feedback samt Hinweis, Lösung und lokaler Serie im Browser.</li>
+            <li>Weder Server noch Datenbank noch Benutzerkonten sind für diese Stufe nötig.</li>
+          </ul>
+          <ul class="body16" data-locale-show="en">
+            <li>8 playable puzzles in Lichess CC0 format with board state (FEN, the text format for chess positions) and winning move.</li>
+            <li>Instant feedback with hint, solution and a local streak counter in the browser.</li>
+            <li>No server, no database and no user accounts are needed at this stage.</li>
+          </ul>
+        </div>
+        <div class="card accent">
+          <h3><span data-locale-show="de">In 10 Minuten gebaut</span><span data-locale-show="en">Built in 10 minutes</span></h3>
+          <p class="body16" data-locale-show="de">
+            Aus einem einzigen Satz («Schach-Puzzle-Duell für die Klasse») entstand Stufe 1 in einem
+            fokussierten Chat mit zwei klaren Prompts.
+          </p>
+          <p class="body16" data-locale-show="en">
+            From one sentence ("Chess puzzle duel for the class"), Stage 1 came together in one
+            focused chat with two clear prompts.
+          </p>
+          <p class="body16" data-locale-show="de">
+            In den nächsten 85 Minuten schauen wir an, warum dieser Prototyp gelingt, wo er an seine
+            Grenze stösst und wie daraus nachhaltige Software wird.
+          </p>
+          <p class="body16" data-locale-show="en">
+            Over the next 85 minutes we look at why this prototype works, where it hits its limit,
+            and how to turn it into dependable software.
+          </p>
+        </div>
+      </div>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 1 · Einstieg</span><span data-locale-show="en">Block 1 · Opening</span></span>
+        <span><span data-locale-show="de">Folie 2 / 30</span><span data-locale-show="en">Slide 2 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="slide" data-title-de="Fahrplan" data-title-en="Roadmap">
+      <div class="kicker">
+        <span data-locale-show="de">Block 1 · Überblick</span>
+        <span data-locale-show="en">Block 1 · Overview</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Unser roter Faden in acht Blöcken (90 Minuten)</span>
+        <span data-locale-show="en">Eight blocks on one running example (90 minutes)</span>
+      </h2>
+      <table class="compact" data-locale-show="de">
+        <thead>
+          <tr><th>Block</th><th>Zeit</th><th>Frage</th><th>Schritt am Schach-Duell</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1. Einstieg</td><td>5 min</td><td>Wie weit kommt man in 10 Minuten?</td><td>Stufe 1 läuft offline im Browser</td></tr>
+          <tr><td>2. Sprachmodell liest</td><td>15 min</td><td>Warum vergisst ein langer Chat Regeln?</td><td>Aufmerksamkeit und 10-Zeilen-Übergabe</td></tr>
+          <tr><td>3. Projekte im Tool</td><td>15 min</td><td>Wo wohnt Projektwissen dauerhaft?</td><td>Fünf Schichten und PROG1-Kursrepo</td></tr>
+          <tr><td>4. Bestes von GitHub</td><td>10 min</td><td>Was übernehmen wir aus offenen Repos?</td><td>Skill von 120 auf 37 Zeilen kürzen</td></tr>
+          <tr><td>5. Idee &amp; Architektur</td><td>15 min</td><td>Wann braucht es eine Datenbank?</td><td><code>ARCHITEKTUR.md</code> und Stufe 2</td></tr>
+          <tr><td>6. Zwei Modellfamilien</td><td>10 min</td><td>Wer findet die blinden Flecken?</td><td>Boss, Produzent, frischer Prüfer</td></tr>
+          <tr><td>7. Code ohne Krücken</td><td>10 min</td><td>Wie entfernen wir Debugging-Flickwerk?</td><td>Drei PROG1-Paare plus Selbstcheck</td></tr>
+          <tr><td>8. Live-Improvisation</td><td>10 min</td><td>Wie läuft alles gemeinsam live?</td><td>Arduino-Reaktionsspiel und Ideenliste</td></tr>
+        </tbody>
+      </table>
+      <table class="compact" data-locale-show="en">
+        <thead>
+          <tr><th>Block</th><th>Time</th><th>Question</th><th>Step on the Chess Duel</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1. Opening</td><td>5 min</td><td>How far do 10 minutes take you?</td><td>Stage 1 runs offline in the browser</td></tr>
+          <tr><td>2. How models read</td><td>15 min</td><td>Why does a long chat forget rules?</td><td>Attention and a 10-line handover</td></tr>
+          <tr><td>3. Tool projects</td><td>15 min</td><td>Where does project knowledge live?</td><td>Five layers and the PROG1 course repo</td></tr>
+          <tr><td>4. Best of GitHub</td><td>10 min</td><td>What should we reuse from open repos?</td><td>Trim a skill from 120 to 37 lines</td></tr>
+          <tr><td>5. Idea &amp; architecture</td><td>15 min</td><td>When do you need a database?</td><td><code>ARCHITEKTUR.md</code> and Stage 2</td></tr>
+          <tr><td>6. Two model families</td><td>10 min</td><td>Who catches blind spots?</td><td>Boss, producer, fresh reviewer</td></tr>
+          <tr><td>7. Code without crutches</td><td>10 min</td><td>How do we clean up debugging hacks?</td><td>Three PROG1 pairs plus fresh check</td></tr>
+          <tr><td>8. Live build</td><td>10 min</td><td>How does it all fit together live?</td><td>Arduino reaction game and idea list</td></tr>
+        </tbody>
+      </table>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 1 · Fahrplan</span><span data-locale-show="en">Block 1 · Roadmap</span></span>
+        <span><span data-locale-show="de">Folie 3 / 30</span><span data-locale-show="en">Slide 3 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="slide" data-title-de="Problem langer Chat" data-title-en="Long chat problem">
+      <div class="kicker">
+        <span data-locale-show="de">Block 2 · Wie ein Sprachmodell liest (15 min)</span>
+        <span data-locale-show="en">Block 2 · How a language model reads (15 min)</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Nach 40 Nachrichten am Schach-Duell vergisst der Chat Regel 1</span>
+        <span data-locale-show="en">After 40 messages on the Chess Duel, the chat forgets rule 1</span>
+      </h2>
+      <div class="grid-2">
+        <div class="card bad">
+          <h3><span data-locale-show="de">Verlauf beim Ausbau von Stufe 1</span><span data-locale-show="en">What happens while extending Stage 1</span></h3>
+          <ul class="body16" data-locale-show="de">
+            <li>Nachricht 1: «Halte das Schach-Duell offline ohne fremde Skripte und auf Schweizer Deutsch (ss).»</li>
+            <li>Nachrichten 2 bis 35: Brettfarben, Hinweis-Knopf, Zug-Hervorhebung, Fehler beim Laden.</li>
+            <li>Nachricht 40: Die KI baut plötzlich eine externe Bibliothek ein und verwendet wieder das scharfe S statt «ss».</li>
+          </ul>
+          <ul class="body16" data-locale-show="en">
+            <li>Message 1: "Keep the Chess Duel offline with no third-party scripts and Swiss German spelling (ss)."</li>
+            <li>Messages 2 to 35: square colours, hint button, move highlights, loading bug.</li>
+            <li>Message 40: the AI suddenly adds a CDN library and drops the Swiss spelling rule.</li>
+          </ul>
+        </div>
+        <div class="card accent">
+          <h3><span data-locale-show="de">Ursache in der Arbeitsweise des Modells</span><span data-locale-show="en">Why the model behaves this way</span></h3>
+          <p class="body16" data-locale-show="de">
+            Ein Sprachmodell liest den gesamten bisherigen Chat als eine lange Folge kleiner Textstücke
+            (Tokens) und gewichtet bei jedem neuen Stück neu, welche früheren Stellen gerade wichtig sind.
+          </p>
+          <p class="body16" data-locale-show="en">
+            A language model reads the whole chat so far as one long sequence of short text pieces
+            (tokens) and recomputes, for each new piece, which earlier parts matter right now.
+          </p>
+          <p class="body16" data-locale-show="de">
+            Dieser Mechanismus heisst Aufmerksamkeit (Attention). Wir rechnen ihn jetzt an einem
+            kurzen Beispiel auf den Fingern nach.
+          </p>
+          <p class="body16" data-locale-show="en">
+            That mechanism is called attention. Next we work through it on a short sentence by hand.
+          </p>
+        </div>
+      </div>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 2 · Problemstellung</span><span data-locale-show="en">Block 2 · Problem</span></span>
+        <span><span data-locale-show="de">Folie 4 / 30</span><span data-locale-show="en">Slide 4 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="slide" data-title-de="Attention auf den Fingern" data-title-en="Attention by hand">
+      <div class="kicker">
+        <span data-locale-show="de">Block 2 · Aufmerksamkeit auf den Fingern</span>
+        <span data-locale-show="en">Block 2 · Attention on one sentence</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Jedes neue Token schaut zurück und verteilt genau 100 Prozent</span>
+        <span data-locale-show="en">Every new token looks back and splits exactly 100 percent</span>
+      </h2>
+      <p class="body16" data-locale-show="de">
+        Satz: «Der Springer schlägt die Dame, weil <strong>sie</strong> ungedeckt steht.» Beim Lesen von
+        <strong>«sie»</strong> sieht das Modell nur nach links (Spielzeugmodell, Balken exakt proportional):
+      </p>
+      <p class="body16" data-locale-show="en">
+        Sentence: "The knight takes the queen, since <strong>she</strong> stands undefended." When reading
+        <strong>"she"</strong>, the model can only look left (toy model, bars strictly proportional):
+      </p>
+      <div style="margin-top:8px;">
+        <div class="bar-row"><span class="bar-lbl"><span data-locale-show="de">Der</span><span data-locale-show="en">The</span></span><div class="bar-bg"><div class="bar-in" style="width:3.1%;"></div></div><span class="bar-val">3.1 %</span></div>
+        <div class="bar-row"><span class="bar-lbl"><span data-locale-show="de">Springer</span><span data-locale-show="en">knight</span></span><div class="bar-bg"><div class="bar-in" style="width:4.6%;"></div></div><span class="bar-val">4.6 %</span></div>
+        <div class="bar-row"><span class="bar-lbl"><span data-locale-show="de">schlägt</span><span data-locale-show="en">takes</span></span><div class="bar-bg"><div class="bar-in" style="width:5.1%;"></div></div><span class="bar-val">5.1 %</span></div>
+        <div class="bar-row"><span class="bar-lbl"><span data-locale-show="de">die</span><span data-locale-show="en">the</span></span><div class="bar-bg"><div class="bar-in" style="width:9.3%;"></div></div><span class="bar-val">9.3 %</span></div>
+        <div class="bar-row"><span class="bar-lbl"><span data-locale-show="de">Dame,</span><span data-locale-show="en">queen,</span></span><div class="bar-bg"><div class="bar-in good" style="width:62.4%;"></div></div><span class="bar-val"><span data-locale-show="de">62.4 % (Bezug zu «sie»)</span><span data-locale-show="en">62.4 % (target of "she")</span></span></div>
+        <div class="bar-row"><span class="bar-lbl"><span data-locale-show="de">weil</span><span data-locale-show="en">since</span></span><div class="bar-bg"><div class="bar-in" style="width:6.9%;"></div></div><span class="bar-val">6.9 %</span></div>
+        <div class="bar-row"><span class="bar-lbl"><span data-locale-show="de">sie</span><span data-locale-show="en">she</span></span><div class="bar-bg"><div class="bar-in" style="width:8.4%;"></div></div><span class="bar-val">8.4 %</span></div>
+      </div>
+      <p class="body16 muted" style="margin-top:6px;" data-locale-show="de">
+        Exakte Softmax-Summe über alle sieben sichtbaren Tokens: 100.0 Prozent (Werte wie in Panel A der Demo).
+      </p>
+      <p class="body16 muted" style="margin-top:6px;" data-locale-show="en">
+        Exact softmax total across all seven visible tokens: 100.0 percent (same values as Panel A of the demo).
+      </p>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 2 · Spielzeugmodell</span><span data-locale-show="en">Block 2 · Toy model</span></span>
+        <span><span data-locale-show="de">Folie 5 / 30</span><span data-locale-show="en">Slide 5 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 6 -->
+    <section class="slide" data-title-de="Softmax Handrechnung" data-title-en="Softmax by hand">
+      <div class="kicker">
+        <span data-locale-show="de">Block 2 · Handrechnung mit drei Zahlen</span>
+        <span data-locale-show="en">Block 2 · Hand calculation with three numbers</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Warum Ballast Gewicht wegnimmt: Softmax teilt durch die Summe</span>
+        <span data-locale-show="en">Why filler steals weight: softmax divides by the total</span>
+      </h2>
+      <p class="body16" data-locale-show="de">
+        Softmax wandelt Ähnlichkeitspunkte über <code>exp(x)</code> in positive Anteile um, die zusammen 1 ergeben:
+      </p>
+      <p class="body16" data-locale-show="en">
+        Softmax turns similarity scores via <code>exp(x)</code> into positive shares that add up to 1:
+      </p>
+      <div class="grid-2">
+        <div class="card good">
+          <h3><span data-locale-show="de">Ohne Ballast (3 Wörter)</span><span data-locale-show="en">Without filler (3 words)</span></h3>
+          <pre data-locale-show="de">Punkte:  [2.0,  1.0,  0.0]
+exp(x):  [7.39, 2.72, 1.00]
+Summe:   11.11
+
+Gewichte = exp(x) / 11.11:
+  Wichtiges Wort:  66.5 %
+  Zweites Wort:    24.5 %
+  Drittes Wort:     9.0 %</pre>
+          <pre data-locale-show="en">Scores:  [2.0,  1.0,  0.0]
+exp(x):  [7.39, 2.72, 1.00]
+Sum:     11.11
+
+Weights = exp(x) / 11.11:
+  Key word:        66.5 %
+  Second word:     24.5 %
+  Third word:       9.0 %</pre>
+        </div>
+        <div class="card warn">
+          <h3><span data-locale-show="de">Plus 20 Ballast-Wörter (je Punkt 0.6)</span><span data-locale-show="en">Plus 20 filler words (score 0.6 each)</span></h3>
+          <pre data-locale-show="de">exp(0.6) = 1.822
+20 Ballast-Wörter: 20 * 1.822 = 36.44
+Neue Summe: 11.11 + 36.44 = 47.55
+
+Wichtiges Wort:  7.39 / 47.55 = 15.5 %
+Anteil Ballast: 36.44 / 47.55 = 76.6 %
+Übrige zwei:     3.72 / 47.55 =  7.8 %</pre>
+          <pre data-locale-show="en">exp(0.6) = 1.822
+20 filler words: 20 * 1.822 = 36.44
+New sum: 11.11 + 36.44 = 47.55
+
+Key word:       7.39 / 47.55 = 15.5 %
+Filler share:  36.44 / 47.55 = 76.6 %
+Other two:      3.72 / 47.55 =  7.8 %</pre>
+        </div>
+      </div>
+      <p class="body16" style="margin-top:6px;" data-locale-show="de">
+        Derselbe Regler steht in Panel B von <code>demos/attention/index.html</code> (20 Ballast-Wörter ergeben exakt 15.5 Prozent).
+      </p>
+      <p class="body16" style="margin-top:6px;" data-locale-show="en">
+        The same slider lives in Panel B of <code>demos/attention/index.html</code> (20 filler words give 15.5 percent).
+      </p>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 2 · Softmax-Rechnung</span><span data-locale-show="en">Block 2 · Softmax calculation</span></span>
+        <span><span data-locale-show="de">Folie 6 / 30</span><span data-locale-show="en">Slide 6 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 7 -->
+    <section class="slide" data-title-de="Echte GPT-2 Messung" data-title-en="Real GPT-2 measurement">
+      <div class="kicker">
+        <span data-locale-show="de">Block 2 · Echtes Modell und Live-Demo</span>
+        <span data-locale-show="en">Block 2 · Real model and live demo</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Gemessen an echtem GPT-2 (124M): Ballast verdünnt die Regel</span>
+        <span data-locale-show="en">Measured on real GPT-2 (124M): filler dilutes the rule</span>
+      </h2>
+      <p class="body16" data-locale-show="de">
+        Vorne steht «Rule: move the queen first.», ganz hinten «Answer: move the». Dazwischen liegen
+        unverwandte Alltagsnotizen (Mittelwert über alle 12 Schichten und 12 Köpfe):
+      </p>
+      <p class="body16" data-locale-show="en">
+        At the start sits "Rule: move the queen first.", at the end "Answer: move the". Everyday notes
+        sit in between (average across all 12 layers and 12 heads):
+      </p>
+      <table data-locale-show="de">
+        <thead>
+          <tr><th>Szenario (lokal berechnet mit GPT-2)</th><th>Tokens</th><th>Regel</th><th>Ballast</th><th>«queen»</th><th>P(«queen»)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0 unverwandte Nachrichten (frischer Chat)</td><td>11</td><td><strong>71.0 %</strong></td><td>0.0 %</td><td>11.9 %</td><td>70.6 %</td></tr>
+          <tr><td>1 unverwandte Nachricht dazwischen</td><td>25</td><td>54.6 %</td><td>18.6 %</td><td>9.6 %</td><td>66.4 %</td></tr>
+          <tr><td>3 unverwandte Nachrichten dazwischen</td><td>48</td><td>50.6 %</td><td>24.0 %</td><td>9.1 %</td><td>62.8 %</td></tr>
+          <tr><td>5 unverwandte Nachrichten dazwischen</td><td>70</td><td><strong>48.0 %</strong></td><td><strong>26.8 %</strong></td><td>8.6 %</td><td>63.3 %</td></tr>
+        </tbody>
+      </table>
+      <table data-locale-show="en">
+        <thead>
+          <tr><th>Scenario (computed locally with GPT-2)</th><th>Tokens</th><th>Rule</th><th>Filler</th><th>"queen"</th><th>P("queen")</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0 unrelated messages (fresh chat)</td><td>11</td><td><strong>71.0 %</strong></td><td>0.0 %</td><td>11.9 %</td><td>70.6 %</td></tr>
+          <tr><td>1 unrelated message in between</td><td>25</td><td>54.6 %</td><td>18.6 %</td><td>9.6 %</td><td>66.4 %</td></tr>
+          <tr><td>3 unrelated messages in between</td><td>48</td><td>50.6 %</td><td>24.0 %</td><td>9.1 %</td><td>62.8 %</td></tr>
+          <tr><td>5 unrelated messages in between</td><td>70</td><td><strong>48.0 %</strong></td><td><strong>26.8 %</strong></td><td>8.6 %</td><td>63.3 %</td></tr>
+        </tbody>
+      </table>
+      <p class="body16" style="margin-top:12px;" data-locale-show="de">
+        <strong>Live-Demo:</strong> <code>demos/attention/index.html</code> zeigt Panel A (Spielzeugmodell),
+        Panel B (Ballast-Regler) und Panel C (diese echten GPT-2-Werte).
+      </p>
+      <p class="body16" style="margin-top:12px;" data-locale-show="en">
+        <strong>Live demo:</strong> <code>demos/attention/index.html</code> shows Panel A (toy model),
+        Panel B (filler slider) and Panel C (these real GPT-2 numbers).
+      </p>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 2 · Quelle: lokaler Lauf mit GPT-2 (124M)</span><span data-locale-show="en">Block 2 · Source: local GPT-2 (124M) run</span></span>
+        <span><span data-locale-show="de">Folie 7 / 30</span><span data-locale-show="en">Slide 7 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 8 -->
+    <section class="slide" data-title-de="Forschung langer Kontext" data-title-en="Long-context research">
+      <div class="kicker">
+        <span data-locale-show="de">Block 2 · Befunde aus der Forschung</span>
+        <span data-locale-show="en">Block 2 · Findings from research</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Auch grosse Modelle verlieren in langen Kontexten an Genauigkeit</span>
+        <span data-locale-show="en">Even large models lose accuracy across long contexts</span>
+      </h2>
+      <table data-locale-show="de">
+        <thead>
+          <tr><th>Studie</th><th>Publikation</th><th>Kernbefund</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Lost in the Middle (Nelson F. Liu et al.)</td><td>TACL, 2024</td><td>Mitte langer Texte wird deutlich schlechter genutzt als Anfang und Ende.</td></tr>
+          <tr><td>RULER (Cheng-Ping Hsieh et al.)</td><td>arXiv, 2024</td><td>Echte nutzbare Kontextlänge liegt bei mehreren Schritten weit unter dem Maximum.</td></tr>
+          <tr><td>NoLiMa (Ali Modarressi et al.)</td><td>arXiv, 2025</td><td>Ohne wörtliche Stichwort-Treffer fällt die Genauigkeit bei langem Kontext stark ab.</td></tr>
+          <tr><td>Context Rot (Hong, Troynikov, Huber)</td><td>Chroma Research, 2025</td><td>Mehr Eingabe-Tokens verschlechtern Ergebnisse selbst bei gleicher Aufgabe.</td></tr>
+        </tbody>
+      </table>
+      <table data-locale-show="en">
+        <thead>
+          <tr><th>Study</th><th>Publication</th><th>Main finding</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Lost in the Middle (Nelson F. Liu et al.)</td><td>TACL, 2024</td><td>Models use the middle of long inputs far worse than the start or the end.</td></tr>
+          <tr><td>RULER (Cheng-Ping Hsieh et al.)</td><td>arXiv, 2024</td><td>Effective context length on multi-step tasks sits far below the advertised limit.</td></tr>
+          <tr><td>NoLiMa (Ali Modarressi et al.)</td><td>arXiv, 2025</td><td>Without literal keyword overlap, accuracy drops steeply as context grows.</td></tr>
+          <tr><td>Context Rot (Hong, Troynikov, Huber)</td><td>Chroma Research, 2025</td><td>More input tokens lower accuracy even when the underlying task stays the same.</td></tr>
+        </tbody>
+      </table>
+      <p class="body16 muted" style="margin-top:10px;" data-locale-show="de">
+        Vollständige Autorenlisten und Links mit Lesedatum 11.12.2026 stehen in <code>quellen.md</code>.
+      </p>
+      <p class="body16 muted" style="margin-top:10px;" data-locale-show="en">
+        Full author lists and links checked on 11.12.2026 are collected in <code>quellen.md</code>.
+      </p>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 2 · Verifizierte Literatur</span><span data-locale-show="en">Block 2 · Verified literature</span></span>
+        <span><span data-locale-show="de">Folie 8 / 30</span><span data-locale-show="en">Slide 8 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 9 -->
+    <section class="slide" data-title-de="10-Zeilen-Uebergabe" data-title-en="10-line handover">
+      <div class="kicker">
+        <span data-locale-show="de">Block 2 · Live-Schritt statt langem Thread</span>
+        <span data-locale-show="en">Block 2 · Live step instead of a long thread</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Einen langen Chat beenden: 10-Zeilen-Übergabe für Stufe 1</span>
+        <span data-locale-show="en">Ending a long chat: 10-line handover for Stage 1</span>
+      </h2>
+      <div class="grid-2">
+        <div>
+          <h3><span data-locale-show="de">Vorgehen bei langem Chat</span><span data-locale-show="en">What to do when a chat drags on</span></h3>
+          <ol class="body16" data-locale-show="de">
+            <li>Schliesse den alten Chat, sobald er abschweift oder Regeln vergisst.</li>
+            <li>Fasse Stand, Entscheidungen und Dateien in zehn kurzen Zeilen zusammen.</li>
+            <li>Starte einen frischen Chat mit genau diesen zehn Zeilen als erster Nachricht.</li>
+          </ol>
+          <ol class="body16" data-locale-show="en">
+            <li>Close the old chat as soon as it drifts or forgets rules.</li>
+            <li>Write down the state, decisions and files in ten short lines.</li>
+            <li>Open a fresh chat with those ten lines as the very first message.</li>
+          </ol>
+          <p class="body16 muted" style="margin-top:8px;" data-locale-show="de">
+            Die leere Vorlage zum Kopieren liegt später in unserem Starterpaket im Ordner <code>vorlage/</code>.
+          </p>
+          <p class="body16 muted" style="margin-top:8px;" data-locale-show="en">
+            The blank copy-and-paste template lives in our starter kit under <code>vorlage/</code>.
+          </p>
+        </div>
+        <div>
+          <h3><span data-locale-show="de">Beispiel direkt für das Schach-Duell (Stufe 1)</span><span data-locale-show="en">Example for the Chess Duel (Stage 1)</span></h3>
+          <pre class="dense" data-locale-show="de">1. Projekt: Schach-Puzzle-Duell (Stufe 1)
+2. Ziel heute: Dunkelmodus und FEN-Prüfung ergänzen
+3. Stand: Brett mit 8 Aufgaben läuft offline im Browser
+4. Entscheidung 1: Keine fremden Skripte oder CDNs
+5. Entscheidung 2: Schweizer Deutsch mit ss und «...»
+6. Dateien: stufe1/index.html und stufe1/puzzles.json
+7. Offen 1: Umschalter für Hell- und Dunkelmodus
+8. Offen 2: Prüfen, ob Feld a1 dunkel und h1 hell ist
+9. Grenze: Lokalen Punktezähler nicht verändern
+10. Fertig, wenn: Seite offline ohne Fehler im Browser läuft</pre>
+          <pre class="dense" data-locale-show="en">1. Project: Chess Puzzle Duel (Stage 1)
+2. Goal today: add dark mode and FEN check
+3. State: board with 8 puzzles runs offline in browser
+4. Decision 1: no external scripts or CDNs
+5. Decision 2: Swiss German with ss and «...»
+6. Files: stufe1/index.html and stufe1/puzzles.json
+7. Open 1: light/dark theme toggle
+8. Open 2: verify square a1 is dark and h1 is light
+9. Scope limit: keep local score counter untouched
+10. Done when: page runs offline with zero browser errors</pre>
+        </div>
+      </div>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 2 · Frischer Chat mit 10 Zeilen</span><span data-locale-show="en">Block 2 · Fresh chat with 10 lines</span></span>
+        <span><span data-locale-show="de">Folie 9 / 30</span><span data-locale-show="en">Slide 9 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 10 -->
+    <section class="slide" data-title-de="Projekte im KI-Werkzeug" data-title-en="Projects in AI tools">
+      <div class="kicker">
+        <span data-locale-show="de">Block 3 · Projekte im KI-Werkzeug (15 min)</span>
+        <span data-locale-show="en">Block 3 · Projects inside AI tools (15 min)</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Warum ein Projektordner den losen Chat schlägt</span>
+        <span data-locale-show="en">Why a project folder beats loose chats</span>
+      </h2>
+      <p class="body16" data-locale-show="de">
+        Wenn du öfter frische Chats startest, sollen Regeln und Dateien nicht jedes Mal neu eingetippt
+        werden. Vier verbreitete Werkzeuge bieten dafür eigene Projektbereiche (geprüft am 11.12.2026):
+      </p>
+      <p class="body16" data-locale-show="en">
+        When you open fresh chats often, you should not retype rules and files every time.
+        Four widely used tools provide dedicated project spaces (checked on 11.12.2026):
+      </p>
+      <table data-locale-show="de">
+        <thead>
+          <tr><th>Werkzeug</th><th>Fester Kontext</th><th>Stärke im Alltag</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>ChatGPT Projects</td><td>Anweisungen plus hochgeladene Dateien</td><td>Schneller Start im Browser ohne Installation</td></tr>
+          <tr><td>Claude Projects</td><td>Feste Instruktionen plus Wissensbasis</td><td>Grosse Textmengen über mehrere Chats hinweg</td></tr>
+          <tr><td>Gemini Gems (Übergang zu Skills) und Antigravity</td><td>Anweisungen in Gemini; Workspaces, Regeln und Skills in Antigravity</td><td>Vom Browser-Helfer bis zum autonomen Arbeitsbereich</td></tr>
+          <tr><td>Cursor / Grok Build und Claude Code</td><td><code>AGENTS.md</code>, Regeln und Skills direkt im Git-Ordner</td><td>Liest echte Dateien und führt Tests lokal aus</td></tr>
+        </tbody>
+      </table>
+      <table data-locale-show="en">
+        <thead>
+          <tr><th>Tool</th><th>Persistent context</th><th>Everyday strength</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>ChatGPT Projects</td><td>Instructions plus uploaded files</td><td>Fast browser start with zero setup</td></tr>
+          <tr><td>Claude Projects</td><td>Standing instructions plus knowledge base</td><td>Large document sets across many chats</td></tr>
+          <tr><td>Gemini Gems (moving to Skills) and Antigravity</td><td>Instructions in Gemini; workspaces, rules and skills in Antigravity</td><td>Spans browser assistant to autonomous workspace</td></tr>
+          <tr><td>Cursor / Grok Build and Claude Code</td><td><code>AGENTS.md</code>, rules and skills inside the Git folder</td><td>Reads real files and runs tests locally</td></tr>
+        </tbody>
+      </table>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 3 · Alle Dokumentationen in quellen.md</span><span data-locale-show="en">Block 3 · Official docs listed in quellen.md</span></span>
+        <span><span data-locale-show="de">Folie 10 / 30</span><span data-locale-show="en">Slide 10 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 11 -->
+    <section class="slide" data-title-de="Fuenf Schichten" data-title-en="Five layers">
+      <div class="kicker">
+        <span data-locale-show="de">Block 3 · Die fünf Schichten</span>
+        <span data-locale-show="en">Block 3 · The five layers</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Jede Art von Wissen hat einen festen Platz im Projekt</span>
+        <span data-locale-show="en">Each kind of project knowledge has its own file</span>
+      </h2>
+      <svg class="flow-svg" viewBox="0 0 1000 175" aria-label="Fünf Schichten" data-aria-de="Fünf Schichten" data-aria-en="Five project layers">
+        <g data-locale-show="de" aria-hidden="false">
+          <rect x="10" y="14" width="184" height="148" rx="12" fill="var(--blue-light)" stroke="var(--blue)" stroke-width="2"/>
+          <text x="102" y="46" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">1. AGENTS.md</text>
+          <text x="102" y="76" text-anchor="middle" font-size="14" fill="var(--ink-2)">Einstieg (&lt;120 Z.)</text>
+          <text x="102" y="104" text-anchor="middle" font-size="14" fill="var(--ink)">Lädt immer</text>
+          <text x="102" y="132" text-anchor="middle" font-size="13" fill="var(--ink-2)">Karte und Befehle</text>
+
+          <rect x="210" y="14" width="184" height="148" rx="12" fill="var(--blue-light)" stroke="var(--blue)" stroke-width="2"/>
+          <text x="302" y="46" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">2. Regeln (.mdc)</text>
+          <text x="302" y="76" text-anchor="middle" font-size="14" fill="var(--ink-2)">Kurz, nach Typ</text>
+          <text x="302" y="104" text-anchor="middle" font-size="14" fill="var(--ink)">Immer / per Glob</text>
+          <text x="302" y="132" text-anchor="middle" font-size="13" fill="var(--ink-2)">Dateimuster *.py</text>
+
+          <rect x="410" y="14" width="184" height="148" rx="12" fill="var(--primary-light)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="502" y="46" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">3. Skills (SKILL.md)</text>
+          <text x="502" y="76" text-anchor="middle" font-size="14" fill="var(--ink-2)">Abläufe + Prüfung</text>
+          <text x="502" y="104" text-anchor="middle" font-size="14" fill="var(--ink)">Nur bei Bedarf</text>
+          <text x="502" y="132" text-anchor="middle" font-size="13" fill="var(--ink-2)">Spart Tokens</text>
+
+          <rect x="610" y="14" width="184" height="148" rx="12" fill="var(--warning-light)" stroke="var(--warning)" stroke-width="2"/>
+          <text x="702" y="46" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">4. NOTES.md</text>
+          <text x="702" y="76" text-anchor="middle" font-size="14" fill="var(--ink-2)">Entdeckte Fakten</text>
+          <text x="702" y="104" text-anchor="middle" font-size="14" fill="var(--ink)">Unten anhängen</text>
+          <text x="702" y="132" text-anchor="middle" font-size="13" fill="var(--ink-2)">Kein Doppelsuchen</text>
+
+          <rect x="810" y="14" width="180" height="148" rx="12" fill="var(--warning-light)" stroke="var(--warning)" stroke-width="2"/>
+          <text x="900" y="46" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">5. STATE.md</text>
+          <text x="900" y="76" text-anchor="middle" font-size="14" fill="var(--ink-2)">Stand und Offen</text>
+          <text x="900" y="104" text-anchor="middle" font-size="14" fill="var(--ink)">Nach jeder Runde</text>
+          <text x="900" y="132" text-anchor="middle" font-size="13" fill="var(--ink-2)">Start neuer Chat</text>
+        </g>
+        <g data-locale-show="en" aria-hidden="true">
+          <rect x="10" y="14" width="184" height="148" rx="12" fill="var(--blue-light)" stroke="var(--blue)" stroke-width="2"/>
+          <text x="102" y="46" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">1. AGENTS.md</text>
+          <text x="102" y="76" text-anchor="middle" font-size="14" fill="var(--ink-2)">Entry (&lt;120 lines)</text>
+          <text x="102" y="104" text-anchor="middle" font-size="14" fill="var(--ink)">Always loaded</text>
+          <text x="102" y="132" text-anchor="middle" font-size="13" fill="var(--ink-2)">Map and commands</text>
+
+          <rect x="210" y="14" width="184" height="148" rx="12" fill="var(--blue-light)" stroke="var(--blue)" stroke-width="2"/>
+          <text x="302" y="46" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">2. Rules (.mdc)</text>
+          <text x="302" y="76" text-anchor="middle" font-size="14" fill="var(--ink-2)">Short, by file type</text>
+          <text x="302" y="104" text-anchor="middle" font-size="14" fill="var(--ink)">Always / by glob</text>
+          <text x="302" y="132" text-anchor="middle" font-size="13" fill="var(--ink-2)">Pattern *.py</text>
+
+          <rect x="410" y="14" width="184" height="148" rx="12" fill="var(--primary-light)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="502" y="46" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">3. Skills (SKILL.md)</text>
+          <text x="502" y="76" text-anchor="middle" font-size="14" fill="var(--ink-2)">Workflows + checks</text>
+          <text x="502" y="104" text-anchor="middle" font-size="14" fill="var(--ink)">Loaded on demand</text>
+          <text x="502" y="132" text-anchor="middle" font-size="13" fill="var(--ink-2)">Saves tokens</text>
+
+          <rect x="610" y="14" width="184" height="148" rx="12" fill="var(--warning-light)" stroke="var(--warning)" stroke-width="2"/>
+          <text x="702" y="46" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">4. NOTES.md</text>
+          <text x="702" y="76" text-anchor="middle" font-size="14" fill="var(--ink-2)">Discovered facts</text>
+          <text x="702" y="104" text-anchor="middle" font-size="14" fill="var(--ink)">Append at bottom</text>
+          <text x="702" y="132" text-anchor="middle" font-size="13" fill="var(--ink-2)">No repeat lookup</text>
+
+          <rect x="810" y="14" width="180" height="148" rx="12" fill="var(--warning-light)" stroke="var(--warning)" stroke-width="2"/>
+          <text x="900" y="46" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">5. STATE.md</text>
+          <text x="900" y="76" text-anchor="middle" font-size="14" fill="var(--ink-2)">Done and open</text>
+          <text x="900" y="104" text-anchor="middle" font-size="14" fill="var(--ink)">After each round</text>
+          <text x="900" y="132" text-anchor="middle" font-size="13" fill="var(--ink-2)">Starts next chat</text>
+        </g>
+      </svg>
+      <p class="body16" style="margin-top:8px;" data-locale-show="de">
+        Ein <strong>Glob</strong> ist ein einfaches Dateimuster wie <code>**/*.py</code>, sodass eine Regel nur bei
+        Python-Dateien lädt. Skills nutzen <strong>Progressive Disclosure</strong> (schrittweises Laden):
+        Zuerst sieht das Modell nur Name und einen Satz Beschreibung und lädt den Rest erst bei passender Aufgabe.
+      </p>
+      <p class="body16" style="margin-top:8px;" data-locale-show="en">
+        A <strong>glob</strong> is a simple file pattern like <code>**/*.py</code>, so a rule loads only for
+        Python files. Skills use <strong>progressive disclosure</strong>: at startup the model sees only the
+        name and a one-sentence description, and loads the full file when a matching task comes up.
+      </p>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 3 · Schichtenmodell</span><span data-locale-show="en">Block 3 · Five-layer model</span></span>
+        <span><span data-locale-show="de">Folie 11 / 30</span><span data-locale-show="en">Slide 11 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 12 -->
+    <section class="slide" data-title-de="Mini-Beispiele aus vorlage" data-title-en="Short examples from vorlage">
+      <div class="kicker">
+        <span data-locale-show="de">Block 3 · Konkrete Beispiele</span>
+        <span data-locale-show="en">Block 3 · Concrete examples</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">So kompakt sind eine Regel und ein Skill in <code>vorlage/</code></span>
+        <span data-locale-show="en">How short a rule and a skill are in <code>vorlage/</code></span>
+      </h2>
+      <div class="grid-2">
+        <div>
+          <h3><span data-locale-show="de">Python-Regel (<code>code-qualitaet.mdc</code>)</span><span data-locale-show="en">Python rule (<code>code-qualitaet.mdc</code>)</span></h3>
+          <pre data-locale-show="de">description: Python-Qualität ohne Krücken
+globs: "**/*.py"
+
+- Standardbibliothek bevorzugen.
+- Kein breites except Exception.
+- Keine Sonderfall-Listen statt Grundregel.
+- Nach jeder Änderung: python -m pytest -q.</pre>
+          <pre data-locale-show="en">description: Clean Python without crutches
+globs: "**/*.py"
+
+- Prefer the standard library.
+- No broad except Exception blocks.
+- Replace special-case lists with the general rule.
+- After every edit: python -m pytest -q.</pre>
+        </div>
+        <div>
+          <h3><span data-locale-show="de">Skill (<code>idee-testen/SKILL.md</code>)</span><span data-locale-show="en">Skill (<code>idee-testen/SKILL.md</code>)</span></h3>
+          <pre data-locale-show="de">name: idee-testen
+description: Lade diesen Skill, um eine Idee
+  zuerst als klickbaren Prototyp zu prüfen.
+
+## Ablauf
+1. Idee und Nutzer in je einem Satz.
+2. Statische Seite bauen, 5 Leuten zeigen.
+
+## Fertig, wenn
+- Seite öffnet offline ohne Fehler.
+- Rückmeldungen stehen in NOTES.md.</pre>
+          <pre data-locale-show="en">name: idee-testen
+description: Load this skill to test an idea
+  as a clickable prototype first.
+
+## Steps
+1. Write the idea and users in one sentence each.
+2. Build a static page and show it to 5 people.
+
+## Done when
+- Page opens offline with zero errors.
+- Feedback is written into NOTES.md.</pre>
+        </div>
+      </div>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 3 · Direkt nutzbar aus vorlage/</span><span data-locale-show="en">Block 3 · Ready to copy from vorlage/</span></span>
+        <span><span data-locale-show="de">Folie 12 / 30</span><span data-locale-show="en">Slide 12 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 13 -->
+    <section class="slide" data-title-de="Live-Beispiel PROG1-Kursrepo" data-title-en="Live example PROG1 repo">
+      <div class="kicker">
+        <span data-locale-show="de">Block 3 · Live-Beispiel aus eurem Studium</span>
+        <span data-locale-show="en">Block 3 · Live example from your own course</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Euer eigenes PROG1-Kurs-Repository nutzt genau diese Schichten</span>
+        <span data-locale-show="en">Your own PROG1 course repository uses these exact layers</span>
+      </h2>
+      <div class="grid-2">
+        <div>
+          <h3><span data-locale-show="de">Aufbau von <code>inf-prog-master</code></span><span data-locale-show="en">Layout of <code>inf-prog-master</code></span></h3>
+          <ul class="body16" data-locale-show="de">
+            <li><code>AGENTS.md</code> mit 172 Zeilen (für ein 14-Wochen-Modul; für ein eigenes Einsteigerprojekt genügen unter 120 Zeilen).</li>
+            <li>10 Regeln unter <code>.cursor/rules/</code> und 9 Skills unter <code>.cursor/skills/</code>.</li>
+            <li><code>STATE.md</code> und <code>notes.md</code> als gemeinsames Gedächtnis.</li>
+            <li>Automatisches Prüfskript für alle 14 Wochen, einschliesslich veralteter Filmbeispiele (<code>alte_filme</code>).</li>
+          </ul>
+          <ul class="body16" data-locale-show="en">
+            <li><code>AGENTS.md</code> at 172 lines (a 14-week course; for a starter project, stay under 120 lines).</li>
+            <li>10 rules in <code>.cursor/rules/</code> and 9 skills in <code>.cursor/skills/</code>.</li>
+            <li><code>STATE.md</code> and <code>notes.md</code> as shared session memory.</li>
+            <li>Automated check script covering all 14 weeks, including retired film references (<code>alte_filme</code>).</li>
+          </ul>
+        </div>
+        <div>
+          <h3><span data-locale-show="de">Aufnahme vom 11.12.2026 (W10 bis W14)</span><span data-locale-show="en">Snapshot from 11.12.2026 (W10 to W14)</span></h3>
+          <pre data-locale-show="de">               10 11 12 13 14
+plan            x  x  x  x  x
+practice        x  x  x  x  x
+spiel           x  x  x  .  .
+ki_demo         x  x  x  .  .
+pruefung        x  x  x  .  .
+alte_filme      x  x  x  x  x
+
+x da   . fehlt  (live neu ausführen)</pre>
+          <pre data-locale-show="en">               10 11 12 13 14
+plan            x  x  x  x  x
+practice        x  x  x  x  x
+spiel           x  x  x  .  .
+ki_demo         x  x  x  .  .
+pruefung        x  x  x  .  .
+alte_filme      x  x  x  x  x
+
+x present   . missing   (run live)</pre>
+        </div>
+      </div>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 3 · Gezählt im Kurs-Repository am 11.12.2026</span><span data-locale-show="en">Block 3 · Counted in the course repo on 11.12.2026</span></span>
+        <span><span data-locale-show="de">Folie 13 / 30</span><span data-locale-show="en">Slide 13 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 14 -->
+    <section class="slide" data-title-de="Das Beste von GitHub" data-title-en="Best of GitHub">
+      <div class="kicker">
+        <span data-locale-show="de">Block 4 · Das Beste von GitHub übernehmen (10 min)</span>
+        <span data-locale-show="en">Block 4 · Reusing the best of GitHub (10 min)</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Vier starke Agent-Repositories als Ausgangspunkt (11.12.2026)</span>
+        <span data-locale-show="en">Four public agent repositories to learn from (11.12.2026)</span>
+      </h2>
+      <table data-locale-show="de">
+        <thead>
+          <tr><th>Repository</th><th>Sterne</th><th>Lizenz</th><th>Was du übernimmst und was du weglässt</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>obra/superpowers</code></td><td>336'119</td><td>MIT</td><td>Nehmen: Beweis vor Behauptung. Weglassen: grosse Multi-Agent-Prozesse.</td></tr>
+          <tr><td><code>anthropics/skills</code></td><td>206'891</td><td>u. a. Apache-2.0</td><td>Nehmen: knappen <code>SKILL.md</code>-Aufbau. Weglassen: riesige Büro-Abläufe.</td></tr>
+          <tr><td><code>github/spec-kit</code></td><td>155'022</td><td>MIT</td><td>Nehmen: erst Plan, dann Code. Weglassen: schwere Firmen-Ordner.</td></tr>
+          <tr><td><code>agentsmd/agents.md</code></td><td>25'956</td><td>MIT</td><td>Nehmen: offenes Format unter 120 Zeilen. Weglassen: Monorepo-Sonderfälle.</td></tr>
+        </tbody>
+      </table>
+      <table data-locale-show="en">
+        <thead>
+          <tr><th>Repository</th><th>Stars</th><th>Licence</th><th>What to keep and what to skip</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>obra/superpowers</code></td><td>336,119</td><td>MIT</td><td>Keep: evidence before claiming done. Skip: heavy multi-agent workflows.</td></tr>
+          <tr><td><code>anthropics/skills</code></td><td>206,891</td><td>incl. Apache-2.0</td><td>Keep: compact <code>SKILL.md</code> format. Skip: large office automation packs.</td></tr>
+          <tr><td><code>github/spec-kit</code></td><td>155,022</td><td>MIT</td><td>Keep: plan before coding. Skip: heavy enterprise folder trees.</td></tr>
+          <tr><td><code>agentsmd/agents.md</code></td><td>25,956</td><td>MIT</td><td>Keep: open format under 120 lines. Skip: monorepo edge cases.</td></tr>
+        </tbody>
+      </table>
+      <p class="body16 muted" style="margin-top:10px;" data-locale-show="de">
+        Alle acht geprüften Repositories (inklusive Cursor-Regeln, Codex und Gemini CLI) stehen mit Lizenzen in <code>quellen.md</code>. Geleakten System-Prompts wird nie gefolgt.
+      </p>
+      <p class="body16 muted" style="margin-top:10px;" data-locale-show="en">
+        All eight reviewed repositories (including Cursor rules, Codex and Gemini CLI) and their licences are listed in <code>quellen.md</code>. Never copy leaked system prompts.
+      </p>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 4 · Sternzahlen via GitHub-API am 11.12.2026</span><span data-locale-show="en">Block 4 · Star counts via GitHub API on 11.12.2026</span></span>
+        <span><span data-locale-show="de">Folie 14 / 30</span><span data-locale-show="en">Slide 14 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 15 -->
+    <section class="slide" data-title-de="Skill kuerzen" data-title-en="Trimming a skill">
+      <div class="kicker">
+        <span data-locale-show="de">Block 4 · Öffentlichen Skill anpassen</span>
+        <span data-locale-show="en">Block 4 · Adapting a public skill</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Von 120 auf 37 Zeilen gekürzt (69 Prozent weniger Kontext)</span>
+        <span data-locale-show="en">Trimmed from 120 to 37 lines (69 percent less context)</span>
+      </h2>
+      <div class="grid-2">
+        <div>
+          <h3><span data-locale-show="de">Original: <code>obra/superpowers</code> (120 Z., MIT)</span><span data-locale-show="en">Original: <code>obra/superpowers</code> (120 lines, MIT)</span></h3>
+          <pre class="dense" data-locale-show="de">NO COMPLETION CLAIMS WITHOUT FRESH
+VERIFICATION EVIDENCE
+1. IDENTIFY command  2. RUN full
+3. READ output       4. VERIFY
+[+ PR-/CI-Tabelle, Red-Green-TDD,
+ 11-zeilige Ausreden-Tabelle ...]</pre>
+          <pre class="dense" data-locale-show="en">NO COMPLETION CLAIMS WITHOUT FRESH
+VERIFICATION EVIDENCE
+1. IDENTIFY command  2. RUN full
+3. READ output       4. VERIFY
+[+ PR/CI tables, Red-Green TDD,
+ 11-line excuses table ...]</pre>
+          <p class="body16 muted" data-locale-show="de">Zu lang für Erstsemester-Projekte; jede unnötige Zeile frisst Aufmerksamkeit.</p>
+          <p class="body16 muted" data-locale-show="en">Too long for first-semester projects; every extra line dilutes attention.</p>
+        </div>
+        <div>
+          <h3><span data-locale-show="de">Angepasst: <code>frische-pruefung/SKILL.md</code> (37 Z.)</span><span data-locale-show="en">Adapted: <code>frische-pruefung/SKILL.md</code> (37 lines)</span></h3>
+          <pre class="dense" data-locale-show="de">Behaupte nie «fertig», bevor der Prüfbefehl
+jetzt lief und du die Ausgabe gelesen hast.
+1. Befehl nennen  2. Neu ausführen
+3. Exit-Code lesen  4. Frischer Chat ohne
+   Verlauf bei grösseren Änderungen.</pre>
+          <pre class="dense" data-locale-show="en">Never claim "done" before the check command
+just ran and you read its output.
+1. Name command  2. Run fresh
+3. Check exit code  4. Fresh chat without
+   history for larger changes.</pre>
+          <p class="body16 muted" data-locale-show="de">PR-/CI-Tabellen gestrichen, frische Gegenprüfung ergänzt, MIT-Quelle genannt.</p>
+          <p class="body16 muted" data-locale-show="en">PR/CI tables cut, fresh no-history check added, MIT source credited.</p>
+        </div>
+      </div>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 4 · Gezieltes Zuschneiden auf PROG1</span><span data-locale-show="en">Block 4 · Tailored for PROG1</span></span>
+        <span><span data-locale-show="de">Folie 15 / 30</span><span data-locale-show="en">Slide 15 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 16 -->
+    <section class="slide" data-title-de="Idee in einer Stunde testen" data-title-en="Test an idea in an hour">
+      <div class="kicker">
+        <span data-locale-show="de">Block 5 · Eine Idee in einer Stunde testen (15 min)</span>
+        <span data-locale-show="en">Block 5 · Test an idea in one hour (15 min)</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Erst mit fünf Personen testen, bevor ein Server entsteht</span>
+        <span data-locale-show="en">Test with five real people before building a server</span>
+      </h2>
+      <div class="grid-3">
+        <div class="card accent">
+          <h3><span data-locale-show="de">1. Ein Satz und fünf Leute</span><span data-locale-show="en">1. One sentence and five people</span></h3>
+          <p class="body16" data-locale-show="de">
+            Benenne konkret, wer deine Idee morgen testet: beim Schach-Duell sind es fünf Personen
+            aus deiner PROG1-Klasse.
+          </p>
+          <p class="body16" data-locale-show="en">
+            Name who will test your idea tomorrow: for the Chess Duel, pick five classmates from PROG1.
+          </p>
+        </div>
+        <div class="card accent">
+          <h3><span data-locale-show="de">2. Kleinster Klick-Test</span><span data-locale-show="en">2. Smallest clickable test</span></h3>
+          <p class="body16" data-locale-show="de">
+            Baue in einem fokussierten Chat eine statische Seite mit Beispieldaten (JSON) und teile
+            sie kostenlos über GitHub Pages.
+          </p>
+          <p class="body16" data-locale-show="en">
+            Build a static page with sample JSON data in one focused chat and share it free via GitHub Pages.
+          </p>
+        </div>
+        <div class="card good">
+          <h3><span data-locale-show="de">3. Echte Wünsche hören</span><span data-locale-show="en">3. Listen to real requests</span></h3>
+          <p class="body16" data-locale-show="de">
+            Erst wenn fünf Testpersonen nach einer gemeinsamen Klassen-Rangliste fragen, lohnt sich
+            Stufe 2 mit eigener Architektur.
+          </p>
+          <p class="body16" data-locale-show="en">
+            Only when five testers ask for a shared class leaderboard is Stage 2 with its own architecture worth building.
+          </p>
+        </div>
+      </div>
+      <p class="body16 muted" style="margin-top:12px;" data-locale-show="de">
+        Häufiger Umweg: Zwei Wochen an Konten und Datenbank bauen, bevor eine einzige Person das Spiel getestet hat.
+      </p>
+      <p class="body16 muted" style="margin-top:12px;" data-locale-show="en">
+        Common detour: spending two weeks on logins and databases before a single person tries the game.
+      </p>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 5 · Skill idee-testen in vorlage/</span><span data-locale-show="en">Block 5 · Skill idee-testen in vorlage/</span></span>
+        <span><span data-locale-show="de">Folie 16 / 30</span><span data-locale-show="en">Slide 16 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 17 -->
+    <section class="slide" data-title-de="Entscheidungstabelle Architektur" data-title-en="Architecture decision table">
+      <div class="kicker">
+        <span data-locale-show="de">Block 5 · Die Architektur-Entscheidung</span>
+        <span data-locale-show="en">Block 5 · The architecture decision</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Wann brauchst du eine Datenbank, und wann fremde Anbieter?</span>
+        <span data-locale-show="en">When do you need a database, and when an outside provider?</span>
+      </h2>
+      <table data-locale-show="de">
+        <thead>
+          <tr><th>Deine Situation</th><th>Passende Wahl</th><th>Begründung</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Nur du auf einem Gerät, oder mehrere lesen nur feste Daten</td><td>JSON-Datei oder <code>localStorage</code></td><td>Kein Server, keine Kosten, sofort offline testbar.</td></tr>
+          <tr><td>Viele Nutzer speichern und sehen gemeinsame Daten</td><td>Datenbank (Flask + SQLite oder Supabase)</td><td>Gemeinsame Daten müssen zentral und dauerhaft vorliegen.</td></tr>
+          <tr><td>Geld, Zahlungen oder sensible Personendaten</td><td>Geprüfte Anbieter (z. B. Stripe oder OAuth, also Login über bestehende Konten)</td><td>Sicherheit, Haftung und Datenschutz sind für Eigenbau zu riskant.</td></tr>
+        </tbody>
+      </table>
+      <table data-locale-show="en">
+        <thead>
+          <tr><th>Your situation</th><th>Right choice</th><th>Reason</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Just you on one device, or several people reading fixed data</td><td>JSON file or <code>localStorage</code></td><td>No server, zero cost, testable offline at once.</td></tr>
+          <tr><td>Multiple users write and view shared data</td><td>Database (Flask + SQLite or Supabase)</td><td>Shared state needs one durable central store.</td></tr>
+          <tr><td>Money, payments or sensitive personal data</td><td>Vetted providers (e.g. Stripe, or OAuth for sign-in via existing accounts)</td><td>Security, liability and privacy make custom code too risky.</td></tr>
+        </tbody>
+      </table>
+      <p class="body16" style="margin-top:10px;" data-locale-show="de">
+        Für kleine Änderungen reicht ein direkter Prompt; vor Datenbank, Übergabe oder Prüfung lädst du
+        den passenden Skill aus <code>vorlage/</code>.
+      </p>
+      <p class="body16" style="margin-top:10px;" data-locale-show="en">
+        Small edits only need a direct prompt; before adding a database, handing over or reviewing,
+        load the matching skill from <code>vorlage/</code>.
+      </p>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 5 · Entscheidungstabelle</span><span data-locale-show="en">Block 5 · Decision table</span></span>
+        <span><span data-locale-show="de">Folie 17 / 30</span><span data-locale-show="en">Slide 17 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 18 -->
+    <section class="slide" data-title-de="Stufe 2 und Sicherheitsnetze" data-title-en="Stage 2 and safety nets">
+      <div class="kicker">
+        <span data-locale-show="de">Block 5 · Stufe 2 und Qualitätskontrolle</span>
+        <span data-locale-show="en">Block 5 · Stage 2 and quality checks</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Erst <code>ARCHITEKTUR.md</code>, dann Code und drei Sicherheitsnetze</span>
+        <span data-locale-show="en">First <code>ARCHITEKTUR.md</code>, then code and three safety nets</span>
+      </h2>
+      <div class="grid-2">
+        <div>
+          <h3><span data-locale-show="de">Flask + SQLite gegen Supabase</span><span data-locale-show="en">Flask + SQLite vs Supabase</span></h3>
+          <table class="compact" data-locale-show="de">
+            <thead><tr><th>Punkt</th><th>Flask + SQLite</th><th>Supabase</th></tr></thead>
+            <tbody>
+              <tr><td>Offline &amp; Lernen</td><td>1 Python-Datei, offline mit <code>pytest</code></td><td>Cloud-Projekt oder Docker</td></tr>
+              <tr><td>Nutzerzahl</td><td>Gut für 25 bis 80 Personen</td><td>Skaliert auf hunderte Nutzer</td></tr>
+              <tr><td>Anmeldung</td><td>Später über Anbieter</td><td>Fertig eingebaut</td></tr>
+            </tbody>
+          </table>
+          <table class="compact" data-locale-show="en">
+            <thead><tr><th>Point</th><th>Flask + SQLite</th><th>Supabase</th></tr></thead>
+            <tbody>
+              <tr><td>Offline &amp; learning</td><td>1 Python file, offline with <code>pytest</code></td><td>Cloud project or Docker</td></tr>
+              <tr><td>Users</td><td>Fine for 25 to 80 people</td><td>Scales to hundreds of users</td></tr>
+              <tr><td>Sign-in</td><td>Add via provider later</td><td>Built in out of the box</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card good">
+          <h3><span data-locale-show="de">Vier getestete Invarianten in Stufe 2</span><span data-locale-show="en">Four tested invariants in Stage 2</span></h3>
+          <ul class="body16" style="margin:0;" data-locale-show="de">
+            <li>Ungültige Eingaben liefern <strong>HTTP 400</strong> (Fehlercode für ungültige Daten).</li>
+            <li>Doppelte Puzzle-Einsendung zählt nur einmal.</li>
+            <li>Daten überleben einen Neustart.</li>
+            <li>Schutz gegen <strong>SQL-Injektion</strong> (eingeschleuste Datenbankbefehle).</li>
+          </ul>
+          <ul class="body16" style="margin:0;" data-locale-show="en">
+            <li>Invalid inputs return <strong>HTTP 400</strong> (status code for bad client data).</li>
+            <li>Submitting the same puzzle twice counts only once.</li>
+            <li>Saved scores survive an app restart.</li>
+            <li>Protected against <strong>SQL injection</strong> (smuggled database commands).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="strip-3">
+        <div class="mini-pill">
+          <span data-locale-show="de"><strong>1. Gründe festhalten:</strong> Wahl und verworfene Alternative in <code>ARCHITEKTUR.md</code>.</span>
+          <span data-locale-show="en"><strong>1. Record reasons:</strong> choice and rejected option in <code>ARCHITEKTUR.md</code>.</span>
+        </div>
+        <div class="mini-pill">
+          <span data-locale-show="de"><strong>2. Invarianten testen:</strong> Jede Kernregel als automatischer <code>pytest</code>-Test.</span>
+          <span data-locale-show="en"><strong>2. Test invariants:</strong> every core rule backed by a <code>pytest</code> test.</span>
+        </div>
+        <div class="mini-pill">
+          <span data-locale-show="de"><strong>3. Zweitmeinung:</strong> Frischer Chat einer zweiten Familie prüft das Dokument.</span>
+          <span data-locale-show="en"><strong>3. Second opinion:</strong> a fresh chat from a second model family checks the design.</span>
+        </div>
+      </div>
+      <div class="foot-note">
+        <span>Block 5 · demos/prototyp-schach/stufe2/</span>
+        <span><span data-locale-show="de">Folie 18 / 30</span><span data-locale-show="en">Slide 18 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 19 -->
+    <section class="slide" data-title-de="Praxisbeispiel Studdyco" data-title-en="Case study: Studdyco">
+      <div class="kicker">
+        <span data-locale-show="de">Block 5 · Praxisbeispiel 1</span>
+        <span data-locale-show="en">Block 5 · Case study 1</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Studdyco: Echte Nutzer brauchen eine Datenbank ab Woche 1</span>
+        <span data-locale-show="en">Studdyco: real users need a database from week 1</span>
+      </h2>
+      <p class="body16" data-locale-show="de">
+        Studdyco ist eine Lernplattform mit Lernkarten, Kursen und Lernpartnern (Buddies), gestartet im
+        Februar 2026 und bis Dezember 2026 auf 486 Commits gewachsen.
+      </p>
+      <p class="body16" data-locale-show="en">
+        Studdyco is a study platform with flashcards, courses and study buddies, started in February
+        2026 and grown to 486 commits by December 2026.
+      </p>
+      <div class="grid-2">
+        <div class="card accent">
+          <h3><span data-locale-show="de">Warum hier Datenbank von Anfang an</span><span data-locale-show="en">Why a database from day one</span></h3>
+          <ul class="body16" data-locale-show="de">
+            <li>Lernfortschritt, Kurse und Gruppen gehören vielen Personen gleichzeitig.</li>
+            <li>Darum ab der ersten Woche Flask mit <strong>SQLAlchemy</strong> (Python-Werkzeug für Datenbanktabellen) und 70 geordneten Migrationsdateien.</li>
+          </ul>
+          <ul class="body16" data-locale-show="en">
+            <li>Progress, courses and study groups belong to many people at once.</li>
+            <li>So from week one it used Flask with <strong>SQLAlchemy</strong> (Python library for database tables) and 70 ordered migration files.</li>
+          </ul>
+        </div>
+        <div class="card warn">
+          <h3><span data-locale-show="de">Ehrliche Lehre aus dem Hauptordner</span><span data-locale-show="en">Honest lesson from the root folder</span></h3>
+          <p class="body16" data-locale-show="de">
+            Im Hauptordner sammelten sich 23 Markdown-Pläne und 14 temporäre Dateien (<code>tmp_*</code>) an.
+          </p>
+          <p class="body16" data-locale-show="en">
+            The project root piled up 23 Markdown plans and 14 temporary files (<code>tmp_*</code>).
+          </p>
+          <p class="body16" data-locale-show="de">
+            Sobald ein Projekt wächst, brauchen Pläne, Notizen und Logs eigene feste Unterordner, damit
+            Mensch und KI sofort die aktuelle Wahrheit finden.
+          </p>
+          <p class="body16" data-locale-show="en">
+            Once a project grows, plans, notes and logs need dedicated folders so both humans and AI
+            find the current truth right away.
+          </p>
+        </div>
+      </div>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 5 · Gezählt im Repository am 11.12.2026</span><span data-locale-show="en">Block 5 · Counted in the repository on 11.12.2026</span></span>
+        <span><span data-locale-show="de">Folie 19 / 30</span><span data-locale-show="en">Slide 19 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 20 -->
+    <section class="slide" data-title-de="Praxisbeispiel Rabbit Screening" data-title-en="Case study: Rabbit Screening">
+      <div class="kicker">
+        <span data-locale-show="de">Block 5 · Praxisbeispiel 2</span>
+        <span data-locale-show="en">Block 5 · Case study 2</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Rabbit Screening: Wenn berechnete Zahlen verlässlich stimmen müssen</span>
+        <span data-locale-show="en">Rabbit Screening: when computed numbers must stay accurate</span>
+      </h2>
+      <p class="body16" data-locale-show="de">
+        Rabbit Screening ist eine Daten-Pipeline für Wohnbau-Machbarkeitsstudien, gebaut für den Kunden
+        Rabbit in einem Innosuisse-Forschungsprojekt (Start im Mai 2025 mit 901 Commits).
+      </p>
+      <p class="body16" data-locale-show="en">
+        Rabbit Screening is a data pipeline for housing feasibility studies, built for the client
+        Rabbit in an Innosuisse research project (started May 2025, 901 commits).
+      </p>
+      <div class="grid-2">
+        <div class="card good">
+          <h3><span data-locale-show="de">Struktur für zuverlässige Rechenschritte</span><span data-locale-show="en">Structure for repeatable calculations</span></h3>
+          <ul class="body16" data-locale-show="de">
+            <li><code>AGENTS.md</code> (124 Zeilen), 10 Pfadregeln, 27 identische Skills und 10 Übergabedokumente.</li>
+            <li>376 <strong>Regressionstest</strong>-Dateien (Tests, die verhindern, dass behobene Fehler zurückkehren), inklusive Selbsttest der eigenen Agenten-Konfiguration.</li>
+          </ul>
+          <ul class="body16" data-locale-show="en">
+            <li><code>AGENTS.md</code> (124 lines), 10 path rules, 27 synced skills and 10 handover documents.</li>
+            <li>376 <strong>regression test</strong> files (tests that stop fixed bugs from coming back), including a self-test of the agent setup.</li>
+          </ul>
+        </div>
+        <div class="card accent">
+          <h3><span data-locale-show="de">Laborbücher und Kontext-Diät</span><span data-locale-show="en">Lab notebooks and context diet</span></h3>
+          <p class="body16" data-locale-show="de">
+            Jeder Arbeitsstrang hat ein kompaktes Laborbuch unter 300 Zeilen. Als alte Sitzungsprotokolle
+            zu gross wurden, senkte das Archivieren den Umfang von rund 530'000 auf 190'000 Tokens.
+          </p>
+          <p class="body16" data-locale-show="en">
+            Each workstream keeps a lab notebook under 300 lines. When old session logs grew too large,
+            archiving cut the active context from roughly 530,000 down to 190,000 tokens.
+          </p>
+          <p class="body16" data-locale-show="de">
+            Dauerhafte Erkenntnisse wandern dabei gezielt in Skills, Pfadregeln und Tests.
+          </p>
+          <p class="body16" data-locale-show="en">
+            Lasting findings move into skills, path rules and automated tests.
+          </p>
+        </div>
+      </div>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 5 · Gezählt im Repository am 11.12.2026</span><span data-locale-show="en">Block 5 · Counted in the repository on 11.12.2026</span></span>
+        <span><span data-locale-show="de">Folie 20 / 30</span><span data-locale-show="en">Slide 20 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 21 -->
+    <section class="slide" data-title-de="Rollen und zwei Familien" data-title-en="Roles and two families">
+      <div class="kicker">
+        <span data-locale-show="de">Block 6 · Zwei Modellfamilien und Rollen (10 min)</span>
+        <span data-locale-show="en">Block 6 · Two model families and roles (10 min)</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Boss, Produzent und frischer Prüfer mit klarer Aufgabenteilung</span>
+        <span data-locale-show="en">Boss, producer and fresh reviewer with clear roles</span>
+      </h2>
+      <svg class="flow-svg" viewBox="0 0 1000 175" aria-label="Rollenmodell" data-aria-de="Rollenmodell" data-aria-en="Role model">
+        <g data-locale-show="de" aria-hidden="false">
+          <rect x="20" y="20" width="215" height="132" rx="12" fill="var(--blue-light)" stroke="var(--blue)" stroke-width="2"/>
+          <text x="127" y="54" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">1. Boss (du / Opus)</text>
+          <text x="127" y="84" text-anchor="middle" font-size="14" fill="var(--ink-2)">Schreibt klaren Auftrag,</text>
+          <text x="127" y="106" text-anchor="middle" font-size="14" fill="var(--ink-2)">führt Tests selbst aus,</text>
+          <text x="127" y="128" text-anchor="middle" font-size="14" fill="var(--ink)">prüft Berichte selbst</text>
+
+          <line x1="235" y1="86" x2="285" y2="86" stroke="var(--blue)" stroke-width="3"/>
+          <polygon points="285,79 299,86 285,93" fill="var(--blue)"/>
+
+          <rect x="300" y="20" width="215" height="132" rx="12" fill="var(--primary-light)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="407" y="54" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">2. Produzent</text>
+          <text x="407" y="84" text-anchor="middle" font-size="14" fill="var(--ink-2)">Baut Code, Tests und</text>
+          <text x="407" y="106" text-anchor="middle" font-size="14" fill="var(--ink-2)">Entwürfe in eigener</text>
+          <text x="407" y="128" text-anchor="middle" font-size="14" fill="var(--ink)">fokussierter Sitzung</text>
+
+          <line x1="515" y1="86" x2="565" y2="86" stroke="var(--primary)" stroke-width="3"/>
+          <polygon points="565,79 579,86 565,93" fill="var(--primary)"/>
+
+          <rect x="580" y="12" width="400" height="148" rx="12" fill="var(--warning-light)" stroke="var(--warning)" stroke-width="2"/>
+          <text x="780" y="44" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">3. Frischer Prüfer (ohne Verlauf)</text>
+          <text x="780" y="74" text-anchor="middle" font-size="14.5" fill="var(--ink)">Routine: gleicher Anbieter, neuer Chat</text>
+          <text x="780" y="102" text-anchor="middle" font-size="14.5" font-weight="700" fill="var(--warning)">Schlüsselpunkte: ZWEITE Modellfamilie</text>
+          <text x="780" y="128" text-anchor="middle" font-size="14" fill="var(--ink-2)">Fehler verschiedener Familien fallen</text>
+          <text x="780" y="148" text-anchor="middle" font-size="14" fill="var(--ink-2)">weitgehend unabhängig auseinander</text>
+        </g>
+        <g data-locale-show="en" aria-hidden="true">
+          <rect x="20" y="20" width="215" height="132" rx="12" fill="var(--blue-light)" stroke="var(--blue)" stroke-width="2"/>
+          <text x="127" y="54" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">1. Boss (you / Opus)</text>
+          <text x="127" y="84" text-anchor="middle" font-size="14" fill="var(--ink-2)">Writes a clear brief,</text>
+          <text x="127" y="106" text-anchor="middle" font-size="14" fill="var(--ink-2)">runs tests directly,</text>
+          <text x="127" y="128" text-anchor="middle" font-size="14" fill="var(--ink)">verifies reports</text>
+
+          <line x1="235" y1="86" x2="285" y2="86" stroke="var(--blue)" stroke-width="3"/>
+          <polygon points="285,79 299,86 285,93" fill="var(--blue)"/>
+
+          <rect x="300" y="20" width="215" height="132" rx="12" fill="var(--primary-light)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="407" y="54" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">2. Producer</text>
+          <text x="407" y="84" text-anchor="middle" font-size="14" fill="var(--ink-2)">Builds code, tests</text>
+          <text x="407" y="106" text-anchor="middle" font-size="14" fill="var(--ink-2)">and drafts in its own</text>
+          <text x="407" y="128" text-anchor="middle" font-size="14" fill="var(--ink)">focused session</text>
+
+          <line x1="515" y1="86" x2="565" y2="86" stroke="var(--primary)" stroke-width="3"/>
+          <polygon points="565,79 579,86 565,93" fill="var(--primary)"/>
+
+          <rect x="580" y="12" width="400" height="148" rx="12" fill="var(--warning-light)" stroke="var(--warning)" stroke-width="2"/>
+          <text x="780" y="44" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">3. Fresh reviewer (no history)</text>
+          <text x="780" y="74" text-anchor="middle" font-size="14.5" fill="var(--ink)">Routine: same vendor, new chat</text>
+          <text x="780" y="102" text-anchor="middle" font-size="14.5" font-weight="700" fill="var(--warning)">Key points: SECOND model family</text>
+          <text x="780" y="128" text-anchor="middle" font-size="14" fill="var(--ink-2)">Mistakes from separate families</text>
+          <text x="780" y="148" text-anchor="middle" font-size="14" fill="var(--ink-2)">rarely overlap on the same bug</text>
+        </g>
+      </svg>
+      <p class="body16" style="margin-top:8px;" data-locale-show="de">
+        Der Prüfer erhält ausschliesslich die Aufgabe und die fertigen Dateien, niemals deine vorherige
+        Diskussion oder deine eigenen Vermutungen.
+      </p>
+      <p class="body16" style="margin-top:8px;" data-locale-show="en">
+        The reviewer gets only the task and the finished files, never the prior chat or your own guesses.
+      </p>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 6 · Ausführlich in modelle.md</span><span data-locale-show="en">Block 6 · Full breakdown in modelle.md</span></span>
+        <span><span data-locale-show="de">Folie 21 / 30</span><span data-locale-show="en">Slide 21 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 22 -->
+    <section class="slide" data-title-de="Modellstufen" data-title-en="Model tiers">
+      <div class="kicker">
+        <span data-locale-show="de">Block 6 · Modellstufen (Stand 11.12.2026)</span>
+        <span data-locale-show="en">Block 6 · Model tiers (as of 11.12.2026)</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Passende Modellstufe je nach Aufgabe wählen</span>
+        <span data-locale-show="en">Match the model tier to the task</span>
+      </h2>
+      <table data-locale-show="de">
+        <thead>
+          <tr><th>Familie</th><th>Schnell &amp; günstig</th><th>Alltag &amp; Umsetzung</th><th>Tiefes Denken</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Anthropic (Claude)</td><td>Claude Haiku (Zählen, einfache Checks)</td><td>Claude Sonnet (Code, Routine-Checks)</td><td>Claude Opus (Architektur, Boss); Fable nur für letzte Artikel-Vorab-Reviews</td></tr>
+          <tr><td>Google (Antigravity)</td><td>Gemini 4 Hydrogen (mechanische Checks)</td><td>Gemini 4 Neon (Standard-Produzent)</td><td>Gemini 4 Carbon (lange, komplexe Aufgaben)</td></tr>
+          <tr><td>OpenAI (API-Stufen)</td><td>GPT-6 Luna (<code>gpt-6-luna</code>)</td><td>GPT-6.1 Terra und GPT-6.2 Sol</td><td>GPT-6.2 Astra (<code>gpt-6.2-astra</code>)</td></tr>
+        </tbody>
+      </table>
+      <table data-locale-show="en">
+        <thead>
+          <tr><th>Family</th><th>Fast &amp; cheap</th><th>Daily building</th><th>Deep reasoning</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Anthropic (Claude)</td><td>Claude Haiku (counting, simple checks)</td><td>Claude Sonnet (code, routine checks)</td><td>Claude Opus (architecture, boss); Fable for final paper pre-submission reviews</td></tr>
+          <tr><td>Google (Antigravity)</td><td>Gemini 4 Hydrogen (mechanical checks)</td><td>Gemini 4 Neon (default producer)</td><td>Gemini 4 Carbon (long, complex tasks)</td></tr>
+          <tr><td>OpenAI (API tiers)</td><td>GPT-6 Luna (<code>gpt-6-luna</code>)</td><td>GPT-6.1 Terra and GPT-6.2 Sol</td><td>GPT-6.2 Astra (<code>gpt-6.2-astra</code>)</td></tr>
+        </tbody>
+      </table>
+      <p class="body16 muted" style="margin-top:10px;" data-locale-show="de">
+        Die Namen wechseln mit den Generationen; entscheidend bleibt die Aufgabenteilung aus schnellem
+        Helfer, Arbeitsmodell und zweiter Familie für Schlüsselpunkte.
+      </p>
+      <p class="body16 muted" style="margin-top:10px;" data-locale-show="en">
+        Model names change every generation; what lasts is splitting work across a fast helper,
+        a main builder and a second family for high-stakes checks.
+      </p>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 6 · Offizielle Modellseiten geprüft am 11.12.2026</span><span data-locale-show="en">Block 6 · Official model pages checked 11.12.2026</span></span>
+        <span><span data-locale-show="de">Folie 22 / 30</span><span data-locale-show="en">Slide 22 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 23 -->
+    <section class="slide" data-title-de="Drei Cross-Family-Funde" data-title-en="Three cross-family catches">
+      <div class="kicker">
+        <span data-locale-show="de">Block 6 · Drei reale Funde aus der Praxis</span>
+        <span data-locale-show="en">Block 6 · Three real catches from practice</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Was eine zweite Modellfamilie ohne Chat-Verlauf konkret findet</span>
+        <span data-locale-show="en">What a second model family finds without chat history</span>
+      </h2>
+      <div class="grid-3">
+        <div class="card accent">
+          <h3><span data-locale-show="de">1. Gleisli (Gemini prüft Claude)</span><span data-locale-show="en">1. Gleisli (Gemini checks Claude)</span></h3>
+          <p class="body16" data-locale-show="de">
+            Assistent für Schweizer ÖV-Tagesausflüge. <code>[-5:]</code> schnitt bei Zeitstempeln mit
+            Zeitzone (<code>+01:00</code>) falsche Zeichen ab, und ein umgedrehter Filter (<code>&lt;=</code>)
+            liess schwere Routen bei «leicht» durch.
+          </p>
+          <p class="body16" data-locale-show="en">
+            Swiss public-transit day-trip planner. <code>[-5:]</code> sliced the wrong characters off
+            timestamps with a timezone (<code>+01:00</code>), and a flipped filter (<code>&lt;=</code>)
+            let hard routes pass under "easy".
+          </p>
+        </div>
+        <div class="card warn">
+          <h3><span data-locale-show="de">2. Studdyco (Gemini prüft Claude)</span><span data-locale-show="en">2. Studdyco (Gemini checks Claude)</span></h3>
+          <p class="body16" data-locale-show="de">
+            Lernplattform mit Karten, Kursen und Buddies. Server-Ausfälle wurden als falsche
+            Antwort mit 0 Prozent gespeichert. Ein weiterer Punkt war ein Fehlalarm,
+            den die eigene Code-Prüfung klärte.
+          </p>
+          <p class="body16" data-locale-show="en">
+            Study app with cards, courses and buddies. Server errors were saved as wrong answers
+            with 0 percent. Another flag turned out to be a false alarm once checked against the code.
+          </p>
+        </div>
+        <div class="card good">
+          <h3><span data-locale-show="de">3. xpeem viewer (Opus prüft Gemini)</span><span data-locale-show="en">3. xpeem viewer (Opus checks Gemini)</span></h3>
+          <p class="body16" data-locale-show="de">
+            Betrachter für Röntgenmikroskopie-Bildstapel (XPEEM) vom Paul Scherrer Institut. Eine
+            Prüffunktion lief nur in Tests und nie im Hauptprogramm; eine Sperre lief vor den
+            Startoptionen im Terminal.
+          </p>
+          <p class="body16" data-locale-show="en">
+            Viewer for X-ray microscopy image stacks (XPEEM) at Paul Scherrer Institute. A check
+            function ran only in tests and never in the app; a lock ran before CLI flags were parsed.
+          </p>
+        </div>
+      </div>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 6 · Alle drei Fehler sind mit PROG1-Wissen verständlich</span><span data-locale-show="en">Block 6 · All three bugs are readable with PROG1 Python</span></span>
+        <span><span data-locale-show="de">Folie 23 / 30</span><span data-locale-show="en">Slide 23 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 24 -->
+    <section class="slide" data-title-de="Kruecken beim Debuggen" data-title-en="Debugging crutches">
+      <div class="kicker">
+        <span data-locale-show="de">Block 7 · Effizienter Code ohne Krücken (10 min)</span>
+        <span data-locale-show="en">Block 7 · Clean code without crutches (10 min)</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Warum Debugging über mehrere Anläufe oft Flickwerk hinterlässt</span>
+        <span data-locale-show="en">Why multi-round debugging leaves patches behind</span>
+      </h2>
+      <div class="grid-2">
+        <div class="card bad">
+          <h3><span data-locale-show="de">Typische Krücken nach drei Fix-Runden</span><span data-locale-show="en">Typical crutches after three fix rounds</span></h3>
+          <ul class="body16" data-locale-show="de">
+            <li>Sonderfälle für genau eine Eingabe statt der allgemeinen Regel.</li>
+            <li>Breites <code>try / except Exception</code>, das echte Fehler stumm schaltet.</li>
+            <li>Wiederholungsschleife (Retry), die nur das Symptom kaschiert.</li>
+          </ul>
+          <ul class="body16" data-locale-show="en">
+            <li>Special-case checks for one single input instead of the general rule.</li>
+            <li>Broad <code>try / except Exception</code> blocks that silence real bugs.</li>
+            <li>Retry loops that hide the symptom while leaving the cause intact.</li>
+          </ul>
+        </div>
+        <div class="card good">
+          <h3><span data-locale-show="de">Aufräumen in drei Schritten</span><span data-locale-show="en">Cleaning up in three steps</span></h3>
+          <ol class="body16" data-locale-show="de">
+            <li>Ursache in einem klaren Satz benennen.</li>
+            <li>Den ganzen <strong>Diff</strong> (Übersicht aller geänderten Codezeilen) durchgehen und Krücken streichen.</li>
+            <li>Nach jedem Schnitt <code>pytest</code> neu ausführen.</li>
+          </ol>
+          <ol class="body16" data-locale-show="en">
+            <li>State the root cause in one plain sentence.</li>
+            <li>Read the full <strong>diff</strong> (summary of every changed line) and strip out crutches.</li>
+            <li>Re-run <code>pytest</code> after every cleanup edit.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 7 · Skill aufraeumen-ohne-kruecken in vorlage/</span><span data-locale-show="en">Block 7 · Skill aufraeumen-ohne-kruecken in vorlage/</span></span>
+        <span><span data-locale-show="de">Folie 24 / 30</span><span data-locale-show="en">Slide 24 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 25 -->
+    <section class="slide" data-title-de="Fall 1 Sonderfaelle" data-title-en="Case 1: Special cases">
+      <div class="kicker">
+        <span data-locale-show="de">Block 7 · Fall 1 in PROG1-Python</span>
+        <span data-locale-show="en">Block 7 · Case 1 in PROG1 Python</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Sonderfall-Liste durch die allgemeine Schachbrett-Regel ersetzen</span>
+        <span data-locale-show="en">Replace a special-case list with the general board rule</span>
+      </h2>
+      <div class="grid-2">
+        <div class="card bad">
+          <h3><span data-locale-show="de">Vorher (scheitert an «b7» oder « H8 »)</span><span data-locale-show="en">Before (fails on "b7" or " H8 ")</span></h3>
+          <pre>BEKANNTE = ["e4", "d4", "e5", "d5", ...]
+
+def feld_pruefen_kruecke(eingabe):
+    if eingabe == "E4" or eingabe == " e4":
+        return "e4"
+    if eingabe in BEKANNTE:
+        return eingabe
+    return None</pre>
+        </div>
+        <div class="card good">
+          <h3><span data-locale-show="de">Nachher (prüft alle 64 Felder)</span><span data-locale-show="en">After (checks all 64 squares)</span></h3>
+          <pre>def feld_pruefen_sauber(eingabe):
+    if not isinstance(eingabe, str):
+        return None
+    feld = eingabe.strip().lower()
+    if len(feld) == 2 and feld[0] in "abcdefgh" \
+       and feld[1] in "12345678":
+        return feld
+    return None</pre>
+        </div>
+      </div>
+      <p class="body16 muted" style="margin-top:8px;" data-locale-show="de">
+        Ursache: Jedes gültige Feld hat eine Spalte von <code>a</code> bis <code>h</code> und eine Zeile von <code>1</code> bis <code>8</code>.
+      </p>
+      <p class="body16 muted" style="margin-top:8px;" data-locale-show="en">
+        Root cause: every valid square has a file from <code>a</code> to <code>h</code> and a rank from <code>1</code> to <code>8</code>.
+      </p>
+      <div class="foot-note">
+        <span>Block 7 · demos/effizienter-code/</span>
+        <span><span data-locale-show="de">Folie 25 / 30</span><span data-locale-show="en">Slide 25 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 26 -->
+    <section class="slide" data-title-de="Fall 2 Fehler verstecken" data-title-en="Case 2: Hiding errors">
+      <div class="kicker">
+        <span data-locale-show="de">Block 7 · Fall 2 in PROG1-Python</span>
+        <span data-locale-show="en">Block 7 · Case 2 in PROG1 Python</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Kein breites <code>try/except</code>, das echte Programmfehler versteckt</span>
+        <span data-locale-show="en">Avoid broad <code>try/except</code> that hides real bugs</span>
+      </h2>
+      <div class="grid-2">
+        <div class="card bad">
+          <h3><span data-locale-show="de">Vorher (Tippfehler «gelost» gibt still 0.0)</span><span data-locale-show="en">Before (typo "gelost" silently returns 0.0)</span></h3>
+          <pre>def trefferquote_kruecke(statistik):
+    try:
+        return round(
+            100.0 * statistik["geloest"]
+            / statistik["versuche"], 1
+        )
+    except Exception:
+        return 0.0</pre>
+        </div>
+        <div class="card good">
+          <h3><span data-locale-show="de">Nachher (nur 0 Versuche abfangen)</span><span data-locale-show="en">After (handle only 0 attempts)</span></h3>
+          <pre>def trefferquote_sauber(statistik):
+    geloest = statistik["geloest"]
+    versuche = statistik["versuche"]
+    if versuche == 0:
+        return 0.0
+    return round(100.0 * geloest / versuche, 1)</pre>
+        </div>
+      </div>
+      <p class="body16 muted" style="margin-top:8px;" data-locale-show="de">
+        Ursache: Nur <code>versuche == 0</code> ist fachlich gültig; fehlende Schlüssel oder falsche Typen (auch <code>bool</code>) müssen sofort auffallen.
+      </p>
+      <p class="body16 muted" style="margin-top:8px;" data-locale-show="en">
+        Root cause: only <code>versuche == 0</code> is a valid edge case; missing keys or wrong types (including <code>bool</code>) must fail loudly.
+      </p>
+      <div class="foot-note">
+        <span>Block 7 · demos/effizienter-code/</span>
+        <span><span data-locale-show="de">Folie 26 / 30</span><span data-locale-show="en">Slide 26 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 27 -->
+    <section class="slide" data-title-de="Fall 3 und Selbstcheck" data-title-en="Case 3 and fresh check">
+      <div class="kicker">
+        <span data-locale-show="de">Block 7 · Fall 3 und frischer Selbstcheck</span>
+        <span data-locale-show="en">Block 7 · Case 3 and fresh self-check</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Retry am Symptom durch Filtern ersetzen, dann frisch prüfen</span>
+        <span data-locale-show="en">Replace a symptom retry with filtering, then run a fresh check</span>
+      </h2>
+      <div class="grid-2">
+        <div>
+          <h3><span data-locale-show="de">Offenes Puzzle ziehen (19 von 20 gelöst)</span><span data-locale-show="en">Pick an unsolved puzzle (19 of 20 done)</span></h3>
+          <pre class="dense" data-locale-show="de"># Vorher: (19/20)^10 = 59.9 % verfehlen p19
+# und fallen still auf puzzles[0] zurück:
+for _ in range(10):
+    k = rng.choice(puzzles)
+    if k["id"] not in geloest:
+        return k
+return puzzles[0]
+
+# Nachher (einmal filtern, 0 % Duplikate):
+offene = [p for p in puzzles if p["id"] not in geloest]
+return rng.choice(offene) if offene else None</pre>
+          <pre class="dense" data-locale-show="en"># Before: (19/20)^10 = 59.9 % miss p19
+# and silently fall back to puzzles[0]:
+for _ in range(10):
+    k = rng.choice(puzzles)
+    if k["id"] not in geloest:
+        return k
+return puzzles[0]
+
+# After (filter once, 0 % duplicates):
+offene = [p for p in puzzles if p["id"] not in geloest]
+return rng.choice(offene) if offene else None</pre>
+        </div>
+        <div class="card accent">
+          <h3><span data-locale-show="de">Selbstcheck im frischen Chat</span><span data-locale-show="en">Self-check in a fresh chat</span></h3>
+          <p class="body16" data-locale-show="de">Ohne alte Fehlersuche, nur Aufgabe und fertiger Code:</p>
+          <p class="body16" data-locale-show="en">No old debug history, only the task and finished code:</p>
+          <pre class="dense" data-locale-show="de">Hier sind Aufgabe und fertiger Code. Du siehst
+den bisherigen Chat bewusst nicht. Prüfe auf
+Fehler, Sonderfall-Krücken, verschluckte
+Ausnahmen und überflüssige Retries. Nenne pro
+Fund Datei, Zeile, Ursache in einem Satz und
+den einfachsten Umbau.</pre>
+          <pre class="dense" data-locale-show="en">Here are the task and the finished code. You
+do not see the prior chat on purpose. Check
+for bugs, special-case crutches, swallowed
+exceptions and pointless retries. For each
+finding give file, line, cause in one sentence
+and the simplest clean fix.</pre>
+        </div>
+      </div>
+      <div class="foot-note">
+        <span>Block 7 · Live: python -m pytest -q demos/effizienter-code</span>
+        <span><span data-locale-show="de">Folie 27 / 30</span><span data-locale-show="en">Slide 27 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 28 -->
+    <section class="slide" data-title-de="Live Option A Arduino" data-title-en="Live Option A: Arduino">
+      <div class="kicker">
+        <span data-locale-show="de">Block 8 · Live-Improvisation (10 min)</span>
+        <span data-locale-show="en">Block 8 · Live build (10 min)</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Arduino-Reaktionsspiel: Logik am PC testen, dann auf 2 Spieler ausbauen</span>
+        <span data-locale-show="en">Arduino reaction game: test logic on PC, then expand to 2 players</span>
+      </h2>
+      <div class="grid-2">
+        <div>
+          <h3><span data-locale-show="de">Basis (Uno-Starterkit oder Wokwi)</span><span data-locale-show="en">Baseline (Uno starter kit or Wokwi)</span></h3>
+          <ul class="body16" data-locale-show="de">
+            <li>Grüne Signal-LED + 220-Ohm-Widerstand an Pin 8.</li>
+            <li>Taster an Pin 2 (<code>INPUT_PULLUP</code>), Summer an Pin 9.</li>
+            <li>Reine Zustandsmaschine liegt hardwarefrei in einer Header-Datei, getestet mit <code>pytest</code> und kompiliert für <code>arduino:avr:uno</code> (4'960 Bytes Flash).</li>
+          </ul>
+          <ul class="body16" data-locale-show="en">
+            <li>Green signal LED + 220-ohm resistor on pin 8.</li>
+            <li>Button on pin 2 (<code>INPUT_PULLUP</code>), buzzer on pin 9.</li>
+            <li>Pure state machine lives hardware-free in a header file, tested with <code>pytest</code> and compiled for <code>arduino:avr:uno</code> (4,960 bytes flash).</li>
+          </ul>
+        </div>
+        <div class="card good">
+          <h3><span data-locale-show="de">Live-Aufgabe: echte 2-Spieler-Version</span><span data-locale-show="en">Live task: 2-player version</span></h3>
+          <ul class="body16" data-locale-show="de">
+            <li>Zweiter Taster an Pin 3, gelbe Sieger-LED (P1) an Pin 7, rote Sieger-LED (P2) an Pin 6.</li>
+            <li>Gleichstand (innerhalb 15 ms): beide Sieger-LEDs leuchten gleichzeitig.</li>
+            <li>Wokwi-Schaltplan mit aktualisieren, mit <code>pytest</code> und <code>arduino-cli</code> prüfen (Fallback in <code>fallback_2spieler/</code>).</li>
+          </ul>
+          <ul class="body16" data-locale-show="en">
+            <li>Second button on pin 3, yellow winner LED (P1) on pin 7, red winner LED (P2) on pin 6.</li>
+            <li>Tie (within 15 ms): both winner LEDs light up together.</li>
+            <li>Update the Wokwi wiring diagram, verify with <code>pytest</code> and <code>arduino-cli</code> (fallback in <code>fallback_2spieler/</code>).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 8 · demos/arduino-reaktionsspiel/ (Alternative Stufe 2 auf Backup-Folie 31)</span><span data-locale-show="en">Block 8 · demos/arduino-reaktionsspiel/ (Stage 2 alternative on backup slide 31)</span></span>
+        <span><span data-locale-show="de">Folie 28 / 30</span><span data-locale-show="en">Slide 28 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 29 -->
+    <section class="slide" data-title-de="Neun Projektideen" data-title-en="Nine project ideas">
+      <div class="kicker">
+        <span data-locale-show="de">Block 8 · Ideen zum Mitnehmen</span>
+        <span data-locale-show="en">Block 8 · Take-home project ideas</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Neun Projektideen aus <code>ideen.md</code> für dein eigenes Projekt</span>
+        <span data-locale-show="en">Nine ideas from <code>ideen.md</code> for your own project</span>
+      </h2>
+      <table class="compact" data-locale-show="de">
+        <thead>
+          <tr><th>Bereich</th><th>Projektidee</th><th>Kleinster Test (Stufe 1)</th><th>Datenbank nötig?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Schach</td><td>Schach-Puzzle-Duell</td><td>8 bis 20 CC0-Puzzles lokal</td><td>Erst ab Klassen-Rangliste</td></tr>
+          <tr><td>Fussball</td><td>Spieltag-Tippspiel</td><td>Formular plus Chat-Export</td><td>Ja ab echtem Spielbetrieb</td></tr>
+          <tr><td>Ski</td><td>Skitag-Entscheider CH</td><td>10 Gebiete in JSON filtern</td><td>Nein (nur Lese-Daten)</td></tr>
+          <tr><td>Musik</td><td>Setlist- und Song-Quiz</td><td>Klickbares Quiz im Browser</td><td>Nur für gemeinsame Scores</td></tr>
+          <tr><td>Lernhilfe</td><td>PROG1-Spickzettel-Trainer</td><td>Karteikarten zu Slicing/Dicts</td><td>Nein (<code>localStorage</code>)</td></tr>
+          <tr><td>WG-Alltag</td><td>Putzplan &amp; Einkaufsliste</td><td>Geteilte Checkliste</td><td>Ja (mehrere Handys)</td></tr>
+          <tr><td>Sport</td><td>ZHAW-Laufpartner-Board</td><td>5 Beispiel-Läufe plus Formular</td><td>Ja ab öffentlichem Start</td></tr>
+          <tr><td>Mensa / WG</td><td>Mittags-Abstimmung</td><td>4 Vorschläge abstimmen</td><td>Ja für Live-Abstimmung</td></tr>
+          <tr><td>Studium</td><td>Noten- &amp; Prüfungsplaner</td><td>Lokaler Schnitt-Rechner</td><td>Nein (bleibt lokal privat)</td></tr>
+        </tbody>
+      </table>
+      <table class="compact" data-locale-show="en">
+        <thead>
+          <tr><th>Area</th><th>Project idea</th><th>Smallest test (Stage 1)</th><th>Database needed?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Chess</td><td>Chess Puzzle Duel</td><td>8 to 20 local CC0 puzzles</td><td>Only for shared leaderboard</td></tr>
+          <tr><td>Football</td><td>Matchday Prediction Game</td><td>Form plus chat export</td><td>Yes for live season</td></tr>
+          <tr><td>Skiing</td><td>Swiss Ski-Day Picker</td><td>Filter 10 resorts in JSON</td><td>No (read-only data)</td></tr>
+          <tr><td>Music</td><td>Setlist and Song Quiz</td><td>Clickable quiz in browser</td><td>Only for shared scores</td></tr>
+          <tr><td>Study</td><td>PROG1 Flashcard Trainer</td><td>Cards on slicing and dicts</td><td>No (<code>localStorage</code>)</td></tr>
+          <tr><td>Flatshare</td><td>Chores &amp; Shopping List</td><td>Shared checklist</td><td>Yes (multiple phones)</td></tr>
+          <tr><td>Sports</td><td>ZHAW Running Partner Board</td><td>5 sample runs plus form</td><td>Yes once public</td></tr>
+          <tr><td>Canteen</td><td>Lunch Vote</td><td>Vote on 4 lunch picks</td><td>Yes for live voting</td></tr>
+          <tr><td>Grades</td><td>Grade &amp; Exam Planner</td><td>Local average calculator</td><td>No (stays private)</td></tr>
+        </tbody>
+      </table>
+      <div class="foot-note">
+        <span><span data-locale-show="de">Block 8 · Prompts und passende Skills in ideen.md</span><span data-locale-show="en">Block 8 · Starter prompts and skills in ideen.md</span></span>
+        <span><span data-locale-show="de">Folie 29 / 30</span><span data-locale-show="en">Slide 29 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Slide 30 -->
+    <section class="slide" data-title-de="Zusammenfassung" data-title-en="Summary">
+      <div class="kicker">
+        <span data-locale-show="de">Zusammenfassung · Alles auf einen Blick</span>
+        <span data-locale-show="en">Summary · Everything at a glance</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Acht Bausteine für dein nächstes Projekt</span>
+        <span data-locale-show="en">Eight building blocks for your next project</span>
+      </h2>
+      <div class="grid-2">
+        <ol class="body16" style="margin:0;" data-locale-show="de">
+          <li>In einer Stunde klickbar bauen und fünf Leuten zeigen.</li>
+          <li>Kurze Chats führen, bei Bedarf 10-Zeilen-Übergabe nutzen.</li>
+          <li>Wissen in <code>AGENTS.md</code>, Regeln, Skills, <code>STATE.md</code>, <code>NOTES.md</code> legen.</li>
+          <li>Öffentliche GitHub-Skills kürzen und sauber anpassen.</li>
+          <li>Vor jeder Datenbank zuerst <code>ARCHITEKTUR.md</code> ausfüllen.</li>
+          <li>Wichtige Entscheide von einer zweiten Familie ohne Verlauf prüfen.</li>
+          <li>Nach mehrstufigem Debuggen alle Krücken entfernen.</li>
+          <li>Kernregeln als <code>pytest</code>-Tests festhalten.</li>
+        </ol>
+        <ol class="body16" style="margin:0;" data-locale-show="en">
+          <li>Build a clickable prototype in one hour and show five people.</li>
+          <li>Keep chats short; use a 10-line handover when switching.</li>
+          <li>Store knowledge in <code>AGENTS.md</code>, rules, skills, <code>STATE.md</code> and <code>NOTES.md</code>.</li>
+          <li>Trim and adapt public GitHub skills before using them.</li>
+          <li>Write <code>ARCHITEKTUR.md</code> before adding any database.</li>
+          <li>Have a second model family review key decisions without history.</li>
+          <li>Remove debugging crutches after multi-round fixes.</li>
+          <li>Lock down core rules as <code>pytest</code> tests.</li>
+        </ol>
+        <div class="card good">
+          <h3><span data-locale-show="de">Start-Prompt für heute Abend</span><span data-locale-show="en">Starter prompt for tonight</span></h3>
+          <pre class="dense" data-locale-show="de">Lies AGENTS.md und den Ordner vorlage/ in diesem
+Repository. Richte mein neues Projekt im Ordner
+[mein-projekt] genau nach dieser Struktur ein.
+
+Projektname: [Dein Projektname]
+Ziel in einem Satz: [Was es tut und für wen]
+
+Ersetze alle Platzhalter, wähle die kleinste
+sinnvolle Stufe in ARCHITEKTUR.md und prüfe am
+Ende alle angelegten Dateien.</pre>
+          <pre class="dense" data-locale-show="en">Read AGENTS.md and the vorlage/ folder in this
+repository. Set up my new project in folder
+[my-project] using that exact structure.
+
+Project name: [Your project name]
+Goal in one sentence: [What it does and for whom]
+
+Replace every placeholder, pick the smallest
+stage that fits in ARCHITEKTUR.md and check
+every created file at the end.</pre>
+        </div>
+      </div>
+      <div class="foot-note">
+        <span><span data-locale-show="de">KI-Werkstatt PROG1</span><span data-locale-show="en">AI Workshop PROG1</span></span>
+        <span><span data-locale-show="de">Folie 30 / 30</span><span data-locale-show="en">Slide 30 / 30</span></span>
+      </div>
+    </section>
+
+    <!-- Backup Slide 31 -->
+    <section class="slide" data-title-de="Backup Option B Stufe 2" data-title-en="Backup Option B: Stage 2">
+      <div class="kicker">
+        <span data-locale-show="de">Backup · Block 8 Alternative (Option B)</span>
+        <span data-locale-show="en">Backup · Block 8 alternative (Option B)</span>
+      </div>
+      <h2>
+        <span data-locale-show="de">Alternative am roten Faden: Stufe 2 um Themenfilter erweitern</span>
+        <span data-locale-show="en">Alternative on the running example: add a theme filter to Stage 2</span>
+      </h2>
+      <div class="grid-2">
+        <div class="card accent">
+          <h3><span data-locale-show="de">Live-Prompt für Stufe 2</span><span data-locale-show="en">Live prompt for Stage 2</span></h3>
+          <pre class="dense" data-locale-show="de">Lies stufe2/ARCHITEKTUR.md, app.py und test_app.py.
+Ergänze zuerst ARCHITEKTUR.md und baue zwei Endpunkte:
+1. GET /api/puzzles/filter?theme=&lt;text&gt; filtert nach Thema.
+2. GET /api/stats liefert total_submissions,
+   unique_players und fastest_ms aus SQLite.
+Schreibe zuerst Tests, setze sie um, prüfe mit pytest.</pre>
+          <pre class="dense" data-locale-show="en">Read stufe2/ARCHITEKTUR.md, app.py and test_app.py.
+Update ARCHITEKTUR.md first and add two endpoints:
+1. GET /api/puzzles/filter?theme=&lt;text&gt; filters by theme.
+2. GET /api/stats returns total_submissions,
+   unique_players and fastest_ms from SQLite.
+Write tests first, implement them, verify with pytest.</pre>
+        </div>
+        <div class="card good">
+          <h3><span data-locale-show="de">Getesteter Fallback liegt bereit</span><span data-locale-show="en">Tested fallback ready to show</span></h3>
+          <p class="body16" data-locale-show="de">
+            Die komplette, getestete Erweiterung liegt unter
+            <code>demos/prototyp-schach/stufe2/fallback_themenfilter/</code> und läuft direkt im
+            gemeinsamen <code>pytest</code>-Lauf mit.
+          </p>
+          <p class="body16" data-locale-show="en">
+            The complete, tested extension sits in
+            <code>demos/prototyp-schach/stufe2/fallback_themenfilter/</code> and runs inside the
+            shared <code>pytest</code> suite.
+          </p>
+          <p class="body16" data-locale-show="de">
+            Alle bestehenden vier Invarianten der Klassen-Rangliste bleiben dabei vollständig geschützt.
+          </p>
+          <p class="body16" data-locale-show="en">
+            All four existing class-leaderboard invariants stay intact.
+          </p>
+        </div>
+      </div>
+      <div class="foot-note">
+        <span>Backup · demos/prototyp-schach/stufe2/fallback_themenfilter/</span>
+        <span>Backup (30 + 1)</span>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<nav class="controls" aria-label="Foliensteuerung" data-aria-de="Foliensteuerung" data-aria-en="Slide controls">
+  <button type="button" class="nav-btn" id="prevBtn" aria-label="Vorherige Folie" data-aria-de="Vorherige Folie" data-aria-en="Previous slide"><span data-locale-show="de">Zurück</span><span data-locale-show="en">Back</span></button>
+  <span id="counter" aria-live="polite">1 / 30</span>
+  <button type="button" class="nav-btn" id="nextBtn" aria-label="Nächste Folie" data-aria-de="Nächste Folie" data-aria-en="Next slide"><span data-locale-show="de">Weiter</span><span data-locale-show="en">Next</span></button>
+  <span class="ctrl-sep" aria-hidden="true"></span>
+  <div class="langswitch" role="group" aria-label="Sprache" data-aria-de="Sprache" data-aria-en="Language">
+    <button type="button" id="btn-de" aria-pressed="true">DE</button>
+    <button type="button" id="btn-en" aria-pressed="false">EN</button>
+  </div>
+  <div class="langswitch" role="group" aria-label="Farbschema" data-aria-de="Farbschema" data-aria-en="Colour theme">
+    <button type="button" id="btn-light" aria-pressed="true"><span data-locale-show="de">Hell</span><span data-locale-show="en">Light</span></button>
+    <button type="button" id="btn-dark" aria-pressed="false"><span data-locale-show="de">Dunkel</span><span data-locale-show="en">Dark</span></button>
+  </div>
+</nav>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var LOCALE_KEY = 'prog1-locale';
+  var THEME_KEY = 'prog1-theme';
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var MAIN_SLIDES = 30;
+  var counter = document.getElementById('counter');
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var btnDe = document.getElementById('btn-de');
+  var btnEn = document.getElementById('btn-en');
+  var btnLight = document.getElementById('btn-light');
+  var btnDark = document.getElementById('btn-dark');
+  var current = 0;
+
+  function readStore(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function writeStore(key, val) {
+    try { localStorage.setItem(key, val); } catch (e) {}
+  }
+
+  function applyLocaleAttrs(locale) {
+    var titleEl = document.querySelector('title');
+    if (titleEl) {
+      var t = titleEl.getAttribute('data-title-' + locale);
+      if (t) document.title = t;
+    }
+    document.querySelectorAll('[data-aria-de][data-aria-en]').forEach(function (el) {
+      el.setAttribute('aria-label', el.getAttribute('data-aria-' + locale));
+    });
+    document.querySelectorAll('svg g[data-locale-show]').forEach(function (g) {
+      var hide = g.getAttribute('data-locale-show') !== locale;
+      g.setAttribute('aria-hidden', String(hide));
+    });
+  }
+
+  function setLocale(locale, remember) {
+    if (locale !== 'en' && locale !== 'de') locale = 'de';
+    root.setAttribute('data-locale', locale);
+    root.setAttribute('lang', locale);
+    if (btnDe) btnDe.setAttribute('aria-pressed', String(locale === 'de'));
+    if (btnEn) btnEn.setAttribute('aria-pressed', String(locale === 'en'));
+    applyLocaleAttrs(locale);
+    if (remember) writeStore(LOCALE_KEY, locale);
+    if (typeof window.__PROG1_ON_LOCALE__ === 'function') {
+      window.__PROG1_ON_LOCALE__(locale);
+    }
+  }
+
+  function initialLocale() {
+    var params = new URLSearchParams(window.location.search);
+    var fromUrl = (params.get('lang') || '').toLowerCase();
+    if (fromUrl === 'en' || fromUrl === 'de') return fromUrl;
+    var stored = readStore(LOCALE_KEY);
+    if (stored === 'en' || stored === 'de') return stored;
+    return 'de';
+  }
+
+  function setTheme(theme, remember) {
+    if (theme !== 'light' && theme !== 'dark') theme = 'light';
+    root.setAttribute('data-theme', theme);
+    if (btnLight) btnLight.setAttribute('aria-pressed', String(theme === 'light'));
+    if (btnDark) btnDark.setAttribute('aria-pressed', String(theme === 'dark'));
+    if (remember) writeStore(THEME_KEY, theme);
+  }
+
+  function initialTheme() {
+    var params = new URLSearchParams(window.location.search);
+    var fromUrl = (params.get('theme') || '').toLowerCase();
+    if (fromUrl === 'light' || fromUrl === 'dark') return fromUrl;
+    var saved = readStore(THEME_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+    var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return prefersDark ? 'dark' : 'light';
+  }
+
+  function showSlide(index) {
+    current = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach(function (el, idx) {
+      el.classList.toggle('active', idx === current);
+    });
+    counter.textContent = current < MAIN_SLIDES
+      ? (current + 1) + ' / ' + MAIN_SLIDES
+      : 'Backup (' + MAIN_SLIDES + ' + ' + (current - MAIN_SLIDES + 1) + ')';
+  }
+
+  if (btnDe) btnDe.addEventListener('click', function () { setLocale('de', true); });
+  if (btnEn) btnEn.addEventListener('click', function () { setLocale('en', true); });
+  if (btnLight) btnLight.addEventListener('click', function () { setTheme('light', true); });
+  if (btnDark) btnDark.addEventListener('click', function () { setTheme('dark', true); });
+  prevBtn.addEventListener('click', function () { showSlide(current - 1); });
+  nextBtn.addEventListener('click', function () { showSlide(current + 1); });
+
+  setTheme(initialTheme(), false);
+  setLocale(initialLocale(), false);
+
+  var params = new URLSearchParams(window.location.search);
+  var startSlide = parseInt(params.get('slide') || '1', 10);
+  if (!isNaN(startSlide) && startSlide >= 1 && startSlide <= slides.length) {
+    showSlide(startSlide - 1);
+  } else {
+    showSlide(0);
+  }
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    var active = document.activeElement;
+    var inInteractive = active && /^(BUTTON|INPUT|SELECT|TEXTAREA|A)$/.test(active.tagName);
+    if (ev.key === ' ' && inInteractive) return;
+    if (ev.key === 'ArrowRight' || ev.key === 'PageDown' || ev.key === ' ') {
+      ev.preventDefault();
+      showSlide(current + 1);
+    } else if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') {
+      ev.preventDefault();
+      showSlide(current - 1);
+    } else if (ev.key === 'Home') {
+      ev.preventDefault();
+      showSlide(0);
+    } else if (ev.key === 'End') {
+      ev.preventDefault();
+      showSlide(slides.length - 1);
+    } else if (ev.key === 'd' || ev.key === 'D') {
+      setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
+    }
+  });
+
+  window.__PROG1_SET_LOCALE__ = function (l) { setLocale(l, true); };
+  window.__PROG1_SET_THEME__ = function (th) { setTheme(th, true); };
+  window.kiDeck = {
+    showSlide: showSlide,
+    setTheme: function (th) { setTheme(th, false); },
+    setLocale: function (l) { setLocale(l, false); },
+    count: slides.length
+  };
+})();
+</script>
+</body>
+</html>

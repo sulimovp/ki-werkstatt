@@ -1,0 +1,11 @@
+---
+description: Klare Sprache in Dokumentation und Webseiten (Schweizer Deutsch)
+globs: "**/*.md, **/*.html"
+---
+
+# Sprache und Dokumentation
+
+- Schreibe auf Schweizer Hochdeutsch mit `ss` (kein scharfes s) und Anführungszeichen «...».
+- Verwende keine Gedankenstriche (Em-Dashes) in Prosa; nutze Komma, Doppelpunkt, Klammern oder zwei Sätze.
+- Erkläre neue Begriffe zuerst an einem konkreten Beispiel, bevor die allgemeine Regel folgt.
+- Schreibe keine erfundenen Zahlen oder Ergebnisse in Texte; jede Zahl kommt aus einem echten Testlauf oder einer datierten Quelle.

@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="de" data-locale="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-title-de="PROG1 · Schach-Puzzle-Duell (Stufe 1)" data-title-en="PROG1 · Chess Puzzle Duel (Stage 1)">PROG1 · Schach-Puzzle-Duell (Stufe 1)</title>
+<style>
+:root {
+  --paper: #f3f3ee;
+  --surface: #fbfbf7;
+  --surface-muted: #eae9e0;
+  --ink: #1a1a18;
+  --ink-2: #5f5f56;
+  --ink-3: #8b8b81;
+  --line: #dcdbd1;
+  --line-strong: #c2c0b4;
+  --primary: #3d7a5d;
+  --primary-hover: #2f6349;
+  --primary-light: rgb(61 122 93 / 0.10);
+  --warning: #8a6214;
+  --warning-light: rgb(138 98 20 / 0.10);
+  --danger: #a5483a;
+  --danger-light: rgb(165 72 58 / 0.12);
+  --code-bg: #eeede5;
+  --shadow: 0 1px 1px rgb(26 26 24 / 0.04);
+  --shadow-lg: 0 2px 8px rgb(26 26 24 / 0.07);
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --measure: 68ch;
+  --track-tight: -0.022em;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur: 180ms;
+
+  --font-sans: "Geist", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+  --fs-display: clamp(1.7rem, 1.35rem + 1.4vw, 2.35rem);
+  --fs-h2: clamp(1.2rem, 1.1rem + 0.45vw, 1.45rem);
+  --fs-sm: 0.875rem;
+  --fs-micro: 0.78rem;
+
+  /* Chessboard colours (fixed) */
+  --sq-light: #f0d9b5;
+  --sq-dark: #b58863;
+  --sq-sel: #60a5fa;
+  --sq-sol: #34d399;
+  --coord-light-sq: #111110;
+  --coord-dark-sq: #111110;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121211;
+    --surface: #1a1a18;
+    --surface-muted: #232320;
+    --ink: #ecece6;
+    --ink-2: #9b9b93;
+    --ink-3: #7d7d74;
+    --line: #33332f;
+    --line-strong: #45453f;
+    --primary: #7fb79a;
+    --primary-hover: #9ccbb2;
+    --primary-light: rgb(127 183 154 / 0.14);
+    --warning: #d9ae52;
+    --warning-light: rgb(217 174 82 / 0.14);
+    --danger: #e08a7c;
+    --danger-light: rgb(224 138 124 / 0.16);
+    --code-bg: #1f1f1c;
+    --shadow: 0 1px 1px rgb(0 0 0 / 0.4);
+    --shadow-lg: 0 2px 8px rgb(0 0 0 / 0.5);
+    --sq-light: #d7c3a3;
+    --sq-dark: #8a6447;
+    --sq-sel: #3b82f6;
+    --sq-sol: #10b981;
+    --coord-light-sq: #111110;
+    --coord-dark-sq: #ffffff;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #121211;
+  --surface: #1a1a18;
+  --surface-muted: #232320;
+  --ink: #ecece6;
+  --ink-2: #9b9b93;
+  --ink-3: #7d7d74;
+  --line: #33332f;
+  --line-strong: #45453f;
+  --primary: #7fb79a;
+  --primary-hover: #9ccbb2;
+  --primary-light: rgb(127 183 154 / 0.14);
+  --warning: #d9ae52;
+  --warning-light: rgb(217 174 82 / 0.14);
+  --danger: #e08a7c;
+  --danger-light: rgb(224 138 124 / 0.16);
+  --code-bg: #1f1f1c;
+  --shadow: 0 1px 1px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 2px 8px rgb(0 0 0 / 0.5);
+  --sq-light: #d7c3a3;
+  --sq-dark: #8a6447;
+  --sq-sel: #3b82f6;
+  --sq-sol: #10b981;
+  --coord-light-sq: #111110;
+  --coord-dark-sq: #ffffff;
+}
+
+[data-locale="de"] [data-locale-show="en"],
+[data-locale="en"] [data-locale-show="de"] { display: none !important; }
+html:not([data-locale]) [data-locale-show="en"] { display: none !important; }
+
+* { box-sizing: border-box; }
+html { color-scheme: light dark; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap { max-width: 1000px; margin: 0 auto; padding-inline: 20px; }
+
+h1, h2, h3 {
+  font-family: var(--font-sans);
+  font-weight: 650;
+  letter-spacing: var(--track-tight);
+  text-wrap: balance;
+  margin: 0;
+}
+
+code {
+  font-family: var(--font-mono);
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  padding: 0 5px;
+  font-size: 0.875em;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+/* ---------- control bar ---------- */
+
+.controls {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+
+.controls .wrap {
+  padding-block: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.controls-tag {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--ink-3);
+  margin-right: auto;
+  letter-spacing: 0.04em;
+}
+
+.langswitch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.langswitch button {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease);
+}
+
+.langswitch button[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--paper);
+  font-weight: 500;
+}
+
+:root[data-theme="dark"] .langswitch button[aria-pressed="true"] { color: #111110; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .langswitch button[aria-pressed="true"] { color: #111110; }
+}
+
+/* ---------- masthead ---------- */
+
+.masthead {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.masthead .wrap {
+  padding-block: 30px 24px;
+  display: grid;
+  gap: 10px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+h1 { font-size: var(--fs-display); line-height: 1.12; }
+
+.standfirst {
+  font-size: 1.04rem;
+  color: var(--ink-2);
+  margin: 0;
+  max-width: var(--measure);
+}
+
+/* ---------- layout ---------- */
+
+main.wrap { padding-block: 24px 48px; }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 440px) 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 780px) { .layout { grid-template-columns: 1fr; } }
+
+.board-card, .info-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  user-select: none;
+}
+
+.sq {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(24px, 4.4vw, 38px);
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  line-height: 1;
+  color: #111827;
+}
+
+.sq.light { background: var(--sq-light); }
+.sq.dark { background: var(--sq-dark); }
+.sq.selected { outline: 3px solid var(--sq-sel); outline-offset: -3px; background: var(--sq-sel); }
+.sq.highlight { box-shadow: inset 0 0 0 4px var(--sq-sol); }
+
+.coord-file {
+  position: absolute;
+  bottom: 2px;
+  right: 3px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.coord-rank {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.sq.light .coord-file, .sq.light .coord-rank { color: var(--coord-light-sq); }
+.sq.dark .coord-file, .sq.dark .coord-rank { color: var(--coord-dark-sq); }
+
+.piece-w { color: #ffffff; text-shadow: 0 1px 2px #000000, 0 0 2px #000000; }
+.piece-b { color: #111827; text-shadow: 0 1px 1px rgba(255, 255, 255, 0.35); }
+
+.meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+
+.pill {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--ink-2);
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  padding: 2px 9px;
+}
+
+.pill.accent {
+  color: var(--primary);
+  background: var(--primary-light);
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+#puzzleTitle {
+  font-size: var(--fs-h2);
+  margin: 0 0 4px;
+}
+
+#puzzleTheme {
+  margin: 0 0 12px;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.status {
+  margin: 12px 0;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line-strong);
+  background: var(--paper);
+  font-size: 0.94rem;
+}
+
+.status.good {
+  background: var(--primary-light);
+  color: var(--primary);
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+  border-left-color: var(--primary);
+}
+
+.status.bad {
+  background: var(--danger-light);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+  border-left-color: var(--danger);
+}
+
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+button.btn {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-muted);
+  color: var(--ink);
+  padding: 7px 13px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+button.btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-1px);
+}
+
+button.btn:disabled { opacity: 0.45; cursor: default; }
+
+button.btn.primary {
+  background: var(--primary);
+  color: var(--paper);
+  border-color: var(--primary);
+  font-weight: 500;
+}
+
+button.btn.primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: var(--paper);
+}
+
+:root[data-theme="dark"] button.btn.primary,
+:root[data-theme="dark"] button.btn.primary:hover:not(:disabled) { color: #111110; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) button.btn.primary,
+  :root:not([data-theme="light"]) button.btn.primary:hover:not(:disabled) { color: #111110; }
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.stat {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 10px;
+  text-align: center;
+  background: var(--paper);
+}
+
+.stat-num {
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-lbl {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--ink-3);
+  margin-top: 2px;
+}
+
+.limit-note {
+  margin-top: 16px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--line-strong);
+  background: var(--paper);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+.limit-note b { color: var(--ink); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<nav class="controls" aria-label="Seitensteuerung" data-aria-de="Seitensteuerung" data-aria-en="Page controls">
+  <div class="wrap">
+    <span class="controls-tag">
+      <span data-locale-show="de">PROG1 · KI-Werkstatt · Stufe 1</span>
+      <span data-locale-show="en">PROG1 · AI Workshop · Stage 1</span>
+    </span>
+    <div class="langswitch" role="group" aria-label="Sprache" data-aria-de="Sprache" data-aria-en="Language">
+      <button type="button" id="btn-de" aria-pressed="true">DE</button>
+      <button type="button" id="btn-en" aria-pressed="false">EN</button>
+    </div>
+    <div class="langswitch" role="group" aria-label="Farbschema" data-aria-de="Farbschema" data-aria-en="Colour theme">
+      <button type="button" id="btn-light" aria-pressed="true"><span data-locale-show="de">Hell</span><span data-locale-show="en">Light</span></button>
+      <button type="button" id="btn-dark" aria-pressed="false"><span data-locale-show="de">Dunkel</span><span data-locale-show="en">Dark</span></button>
+    </div>
+  </div>
+</nav>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">
+      <span data-locale-show="de">KI-Werkstatt · Block 1 · Statischer Prototyp</span>
+      <span data-locale-show="en">AI Workshop · Block 1 · Static prototype</span>
+    </div>
+    <h1>
+      <span data-locale-show="de">Schach-Puzzle-Duell (Stufe 1)</span>
+      <span data-locale-show="en">Chess Puzzle Duel (Stage 1)</span>
+    </h1>
+    <p class="standfirst" data-locale-show="de">Klickbarer Prototyp ohne Server und ohne Datenbank, aufgebaut nach dem gemeinfreien Lichess-Schema (CC0).</p>
+    <p class="standfirst" data-locale-show="en">Clickable prototype without a server or database, structured after the public-domain Lichess puzzle schema (CC0).</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="layout">
+    <div class="board-card">
+      <div class="board" id="board" aria-label="Schachbrett" data-aria-de="Schachbrett" data-aria-en="Chessboard"></div>
+    </div>
+
+    <div class="info-card">
+      <div class="meta">
+        <span class="pill accent" id="pillIdx">Puzzle 1 / 8</span>
+        <span class="pill" id="pillSide">Weiss am Zug</span>
+        <span class="pill" id="pillRating">Rating 900</span>
+      </div>
+      <h2 id="puzzleTitle"></h2>
+      <p id="puzzleTheme"></p>
+
+      <div class="status" id="statusBox" role="status" aria-live="polite"></div>
+
+      <div class="btn-row">
+        <button class="btn" id="hintBtn" type="button"><span data-locale-show="de">Hinweis</span><span data-locale-show="en">Hint</span></button>
+        <button class="btn" id="solveBtn" type="button"><span data-locale-show="de">Lösung zeigen</span><span data-locale-show="en">Show solution</span></button>
+        <button class="btn primary" id="nextBtn" type="button"><span data-locale-show="de">Nächstes Puzzle</span><span data-locale-show="en">Next puzzle</span></button>
+        <button class="btn" id="resetStatsBtn" type="button"><span data-locale-show="de">Punkte zurücksetzen</span><span data-locale-show="en">Reset score</span></button>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-num" id="statSolved">0</div>
+          <div class="stat-lbl"><span data-locale-show="de">Gelöst</span><span data-locale-show="en">Solved</span></div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="statStreak">0</div>
+          <div class="stat-lbl"><span data-locale-show="de">Serie</span><span data-locale-show="en">Streak</span></div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="statBest">0</div>
+          <div class="stat-lbl"><span data-locale-show="de">Beste Serie</span><span data-locale-show="en">Best streak</span></div>
+        </div>
+      </div>
+
+      <div class="limit-note">
+        <span data-locale-show="de"><b>Grenze von Stufe 1:</b> Deine Punkte liegen nur in <code>localStorage</code> auf diesem Gerät. Sobald die ganze Klasse eine gemeinsame Rangliste will, braucht es Stufe 2 mit Datenbank und <code>ARCHITEKTUR.md</code>.</span>
+        <span data-locale-show="en"><b>Limit of Stage 1:</b> Your score lives only in <code>localStorage</code> on this device. Once the class wants a shared leaderboard, move to Stage 2 with a database and <code>ARCHITEKTUR.md</code>.</span>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="puzzles_data.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var LOCALE_KEY = 'prog1-locale';
+  var THEME_KEY = 'prog1-theme';
+
+  function readStore(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function writeStore(key, val) {
+    try { localStorage.setItem(key, val); } catch (e) {}
+  }
+
+  function applyLocaleAttrs(locale) {
+    var titleEl = document.querySelector('title');
+    if (titleEl) {
+      var t = titleEl.getAttribute('data-title-' + locale);
+      if (t) document.title = t;
+    }
+    document.querySelectorAll('[data-aria-de][data-aria-en]').forEach(function (el) {
+      el.setAttribute('aria-label', el.getAttribute('data-aria-' + locale));
+    });
+    document.querySelectorAll('[data-title-de][data-title-en]').forEach(function (el) {
+      if (el.tagName !== 'TITLE') {
+        el.setAttribute('title', el.getAttribute('data-title-' + locale));
+      }
+    });
+  }
+
+  function setLocale(locale, remember) {
+    if (locale !== 'en' && locale !== 'de') locale = 'de';
+    root.setAttribute('data-locale', locale);
+    root.setAttribute('lang', locale);
+    var btnDe = document.getElementById('btn-de');
+    var btnEn = document.getElementById('btn-en');
+    if (btnDe) btnDe.setAttribute('aria-pressed', String(locale === 'de'));
+    if (btnEn) btnEn.setAttribute('aria-pressed', String(locale === 'en'));
+    applyLocaleAttrs(locale);
+    if (remember) writeStore(LOCALE_KEY, locale);
+    if (typeof window.__PROG1_ON_LOCALE__ === 'function') {
+      window.__PROG1_ON_LOCALE__(locale);
+    }
+  }
+
+  function initialLocale() {
+    var params = new URLSearchParams(window.location.search);
+    var fromUrl = (params.get('lang') || '').toLowerCase();
+    if (fromUrl === 'en' || fromUrl === 'de') return fromUrl;
+    var stored = readStore(LOCALE_KEY);
+    if (stored === 'en' || stored === 'de') return stored;
+    return 'de';
+  }
+
+  function setTheme(theme, remember) {
+    if (theme !== 'light' && theme !== 'dark') theme = 'light';
+    root.setAttribute('data-theme', theme);
+    var btnLight = document.getElementById('btn-light');
+    var btnDark = document.getElementById('btn-dark');
+    if (btnLight) btnLight.setAttribute('aria-pressed', String(theme === 'light'));
+    if (btnDark) btnDark.setAttribute('aria-pressed', String(theme === 'dark'));
+    if (remember) writeStore(THEME_KEY, theme);
+  }
+
+  function initialTheme() {
+    var params = new URLSearchParams(window.location.search);
+    var fromUrl = (params.get('theme') || '').toLowerCase();
+    if (fromUrl === 'light' || fromUrl === 'dark') return fromUrl;
+    var saved = readStore(THEME_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+    var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return prefersDark ? 'dark' : 'light';
+  }
+
+  var btnDe = document.getElementById('btn-de');
+  var btnEn = document.getElementById('btn-en');
+  if (btnDe) btnDe.addEventListener('click', function () { setLocale('de', true); });
+  if (btnEn) btnEn.addEventListener('click', function () { setLocale('en', true); });
+
+  var btnLight = document.getElementById('btn-light');
+  var btnDark = document.getElementById('btn-dark');
+  if (btnLight) btnLight.addEventListener('click', function () { setTheme('light', true); });
+  if (btnDark) btnDark.addEventListener('click', function () { setTheme('dark', true); });
+
+  setTheme(initialTheme(), false);
+  window.__PROG1_SET_LOCALE__ = function (loc) { setLocale(loc, true); };
+  window.__PROG1_SET_THEME__ = function (th) { setTheme(th, true); };
+
+  // ---------- Chess puzzle logic ----------
+
+  var PIECES = {
+    K: '\u2654', Q: '\u2655', R: '\u2656', B: '\u2657', N: '\u2658', P: '\u2659',
+    k: '\u265A', q: '\u265B', r: '\u265C', b: '\u265D', n: '\u265E', p: '\u265F'
+  };
+  var PIECE_NAMES = {
+    de: { K: 'weisser König', Q: 'weisse Dame', R: 'weisser Turm', B: 'weisser Läufer', N: 'weisser Springer', P: 'weisser Bauer',
+          k: 'schwarzer König', q: 'schwarze Dame', r: 'schwarzer Turm', b: 'schwarzer Läufer', n: 'schwarzer Springer', p: 'schwarzer Bauer' },
+    en: { K: 'white king', Q: 'white queen', R: 'white rook', B: 'white bishop', N: 'white knight', P: 'white pawn',
+          k: 'black king', q: 'black queen', r: 'black rook', b: 'black bishop', n: 'black knight', p: 'black pawn' }
+  };
+  var FILES = 'abcdefgh';
+  var STORAGE_KEY = 'ki_werkstatt_schach_stufe1_v1';
+
+  var puzzles = Array.isArray(window.CHESS_PUZZLES) ? window.CHESS_PUZZLES : [];
+  var currentIdx = 0;
+  var selectedSq = null;
+  var solvedThis = false;
+  var boardMap = {};
+  var highlightSquares = [];
+  var statusState = {
+    kind: '',
+    de: 'Klicke zuerst auf die Figur, die ziehen soll, und dann auf das Zielfeld.',
+    en: 'Click the piece you want to move first, then click its target square.'
+  };
+
+  function loc() {
+    return root.getAttribute('data-locale') === 'en' ? 'en' : 'de';
+  }
+
+  function loadStats() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var obj = JSON.parse(raw);
+        if (typeof obj.solved === 'number') return obj;
+      }
+    } catch (e) {}
+    return { solved: 0, streak: 0, best: 0 };
+  }
+  function saveStats(s) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+
+  var stats = loadStats();
+
+  function parseFen(fen) {
+    var map = {};
+    var rows = fen.split(' ')[0].split('/');
+    for (var r = 0; r < 8; r++) {
+      var c = 0;
+      var rank = 8 - r;
+      for (var i = 0; i < rows[r].length; i++) {
+        var ch = rows[r][i];
+        if (ch >= '1' && ch <= '8') {
+          c += parseInt(ch, 10);
+        } else {
+          map[FILES[c] + rank] = ch;
+          c += 1;
+        }
+      }
+    }
+    return map;
+  }
+
+  function renderStatus() {
+    var box = document.getElementById('statusBox');
+    box.textContent = statusState[loc()];
+    box.className = 'status' + (statusState.kind ? ' ' + statusState.kind : '');
+  }
+
+  function setStatus(deText, enText, kind) {
+    statusState = { kind: kind || '', de: deText, en: enText };
+    renderStatus();
+  }
+
+  function renderStats() {
+    document.getElementById('statSolved').textContent = String(stats.solved);
+    document.getElementById('statStreak').textContent = String(stats.streak);
+    document.getElementById('statBest').textContent = String(stats.best);
+  }
+
+  function renderPuzzleMeta() {
+    var l = loc();
+    if (puzzles.length === 0) {
+      document.getElementById('pillIdx').textContent = l === 'en' ? 'No puzzles' : 'Keine Puzzles';
+      document.getElementById('pillSide').textContent = l === 'en' ? 'Offline file' : 'Einzeldatei';
+      document.getElementById('pillRating').textContent = 'Rating -';
+      document.getElementById('puzzleTitle').textContent = l === 'en' ? 'Puzzle data missing' : 'Aufgabendaten fehlen';
+      document.getElementById('puzzleTheme').textContent = '';
+      return;
+    }
+    var p = puzzles[currentIdx];
+    document.getElementById('pillIdx').textContent = 'Puzzle ' + (currentIdx + 1) + ' / ' + puzzles.length;
+    document.getElementById('pillSide').textContent = p.side_to_move === 'w'
+      ? (l === 'en' ? 'White to move' : 'Weiss am Zug')
+      : (l === 'en' ? 'Black to move' : 'Schwarz am Zug');
+    document.getElementById('pillRating').textContent = 'Rating ' + p.rating;
+    document.getElementById('puzzleTitle').textContent = l === 'en' ? (p.title_en || p.title) : p.title;
+    document.getElementById('puzzleTheme').textContent = (l === 'en' ? 'Theme: ' : 'Thema: ') + (l === 'en' ? (p.theme_en || p.theme) : p.theme);
+  }
+
+  function renderBoard() {
+    var el = document.getElementById('board');
+    el.innerHTML = '';
+    var p = puzzles[currentIdx];
+    var flipped = p && p.side_to_move === 'b';
+    var l = loc();
+    for (var vr = 0; vr < 8; vr++) {
+      for (var vc = 0; vc < 8; vc++) {
+        (function (vrCur, vcCur) {
+          var rank = flipped ? (vrCur + 1) : (8 - vrCur);
+          var fileIdx = flipped ? (7 - vcCur) : vcCur;
+          var sq = FILES[fileIdx] + rank;
+          var isLight = (fileIdx + rank) % 2 === 0;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.sq = sq;
+          btn.className = 'sq ' + (isLight ? 'light' : 'dark') +
+            (selectedSq === sq ? ' selected' : '') +
+            (highlightSquares.indexOf(sq) !== -1 ? ' highlight' : '');
+
+          var piece = boardMap[sq];
+          var labelPrefix = l === 'en' ? 'Square ' : 'Feld ';
+          btn.setAttribute('aria-label', piece ? (labelPrefix + sq + ', ' + PIECE_NAMES[l][piece]) : (labelPrefix + sq));
+
+          if (piece) {
+            var isWhite = piece === piece.toUpperCase();
+            var span = document.createElement('span');
+            span.className = isWhite ? 'piece-w' : 'piece-b';
+            span.setAttribute('aria-hidden', 'true');
+            span.textContent = PIECES[piece];
+            btn.appendChild(span);
+          }
+          if (vrCur === 7) {
+            var cf = document.createElement('span');
+            cf.className = 'coord-file';
+            cf.setAttribute('aria-hidden', 'true');
+            cf.textContent = FILES[fileIdx];
+            btn.appendChild(cf);
+          }
+          if (vcCur === 0) {
+            var cr = document.createElement('span');
+            cr.className = 'coord-rank';
+            cr.setAttribute('aria-hidden', 'true');
+            cr.textContent = String(rank);
+            btn.appendChild(cr);
+          }
+          btn.addEventListener('click', function () { onSquareClick(sq); });
+          el.appendChild(btn);
+        })(vr, vc);
+      }
+    }
+  }
+
+  function loadPuzzle(idx) {
+    currentIdx = ((idx % puzzles.length) + puzzles.length) % puzzles.length;
+    var p = puzzles[currentIdx];
+    boardMap = parseFen(p.fen);
+    selectedSq = null;
+    solvedThis = false;
+    highlightSquares = [];
+
+    renderPuzzleMeta();
+    setStatus(
+      'Klicke zuerst auf die Figur, die ziehen soll, und dann auf das Zielfeld.',
+      'Click the piece you want to move first, then click its target square.',
+      ''
+    );
+    renderBoard();
+    renderStats();
+  }
+
+  function onSquareClick(sq) {
+    if (solvedThis || puzzles.length === 0) return;
+    var p = puzzles[currentIdx];
+    var piece = boardMap[sq];
+    var ownPiece = piece && (p.side_to_move === 'w' ? piece === piece.toUpperCase() : piece === piece.toLowerCase());
+
+    if (!selectedSq) {
+      if (ownPiece) {
+        selectedSq = sq;
+        renderBoard();
+      }
+      return;
+    }
+    if (selectedSq === sq) {
+      selectedSq = null;
+      renderBoard();
+      return;
+    }
+    if (ownPiece) {
+      selectedSq = sq;
+      renderBoard();
+      return;
+    }
+
+    var move = selectedSq + sq;
+    if (move === p.solution) {
+      boardMap[sq] = boardMap[selectedSq];
+      delete boardMap[selectedSq];
+      highlightSquares = [selectedSq, sq];
+      selectedSq = null;
+      solvedThis = true;
+      stats.solved += 1;
+      stats.streak += 1;
+      if (stats.streak > stats.best) stats.best = stats.streak;
+      saveStats(stats);
+      setStatus(
+        'Richtig. ' + p.explanation,
+        'Correct. ' + (p.explanation_en || p.explanation),
+        'good'
+      );
+      renderStats();
+      renderBoard();
+    } else {
+      stats.streak = 0;
+      saveStats(stats);
+      selectedSq = null;
+      setStatus(
+        'Nicht ganz (' + move + '). Versuch es noch einmal oder klicke auf Hinweis.',
+        'Not quite (' + move + '). Try again or click Hint.',
+        'bad'
+      );
+      renderStats();
+      renderBoard();
+    }
+  }
+
+  document.getElementById('hintBtn').addEventListener('click', function () {
+    if (puzzles.length === 0) return;
+    var p = puzzles[currentIdx];
+    setStatus('Hinweis: ' + p.hint, 'Hint: ' + (p.hint_en || p.hint), '');
+  });
+  document.getElementById('solveBtn').addEventListener('click', function () {
+    if (puzzles.length === 0) return;
+    var p = puzzles[currentIdx];
+    var fromSq = p.solution.slice(0, 2);
+    var toSq = p.solution.slice(2, 4);
+    boardMap = parseFen(p.fen);
+    boardMap[toSq] = boardMap[fromSq];
+    delete boardMap[fromSq];
+    selectedSq = null;
+    highlightSquares = [fromSq, toSq];
+    if (!solvedThis) {
+      solvedThis = true;
+      stats.streak = 0;
+      saveStats(stats);
+    }
+    setStatus(
+      'Lösung (' + fromSq + ' nach ' + toSq + '): ' + p.explanation,
+      'Solution (' + fromSq + ' to ' + toSq + '): ' + (p.explanation_en || p.explanation),
+      ''
+    );
+    renderStats();
+    renderBoard();
+  });
+  document.getElementById('nextBtn').addEventListener('click', function () {
+    if (puzzles.length === 0) return;
+    loadPuzzle(currentIdx + 1);
+  });
+  document.getElementById('resetStatsBtn').addEventListener('click', function () {
+    stats = { solved: 0, streak: 0, best: 0 };
+    saveStats(stats);
+    renderStats();
+    setStatus('Lokale Punkte zurückgesetzt.', 'Local score reset.', '');
+  });
+
+  window.__PROG1_ON_LOCALE__ = function () {
+    renderPuzzleMeta();
+    renderStatus();
+    renderBoard();
+  };
+
+  setLocale(initialLocale(), false);
+  if (puzzles.length > 0) {
+    loadPuzzle(0);
+  } else {
+    ['hintBtn', 'solveBtn', 'nextBtn'].forEach(function (id) {
+      document.getElementById(id).disabled = true;
+    });
+    renderPuzzleMeta();
+    setStatus(
+      'Keine Aufgabendaten gefunden. Lege puzzles_data.js in denselben Ordner wie diese Datei und lade neu.',
+      'No puzzle data found. Place puzzles_data.js in the same folder as this file and reload.',
+      'bad'
+    );
+    renderBoard();
+    renderStats();
+  }
+})();
+</script>
+</body>
+</html>

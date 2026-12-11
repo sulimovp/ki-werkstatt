@@ -1,0 +1,12 @@
+---
+description: Grundregeln für das gesamte Projekt (Einstieg, Status, Sicherheit)
+alwaysApply: true
+---
+
+# Projekt-Regeln
+
+- Lies zu Beginn einer Aufgabe immer `AGENTS.md` und `STATE.md`.
+- Arbeite in kleinen, prüfbaren Schritten und aktualisiere `STATE.md` am Ende.
+- Schreibe nie API-Schlüssel, Passwörter oder `.env`-Inhalte in Code, Logs oder Antworten.
+- Lege keine temporären Plan- oder Log-Dateien im Hauptordner ab.
+- Wenn eine Aufgabe deutlich grösser wird als geplant (z. B. plötzlich Datenbank oder Accounts nötig), stoppe kurz und schlage ein Update von `ARCHITEKTUR.md` vor.
