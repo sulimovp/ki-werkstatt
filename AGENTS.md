@@ -21,12 +21,12 @@ Dieses Repository gehört zur PROG1-Zusatzsession «KI-Werkstatt» an der ZHAW. 
 
 Führe genau diese Schritte aus, wenn du ein neues Projekt für einen Studierenden anlegst:
 
-1. Kläre Zielordner, Projektname und ein Satz zum Ziel (falls der Prompt diese schon nennt, frage nicht nach, sondern starte direkt).
+1. Frage nur nach zwei Dingen, sofern der Prompt sie nicht schon nennt: dem Boss (welcher Assistent mit welchem Abo) und dem Arbeiter (welches Modell einer anderen Firma, per CLI oder Web-Chat). Frage nicht nach Projektname, Ziel oder Architektur; Zielordner ist der aktuelle Ordner.
 2. Kopiere die komplette Struktur aus `vorlage/` in den Zielordner: `AGENTS.md`, `CLAUDE.md`, `STATE.md`, `NOTES.md`, `ARCHITEKTUR.md`, `.gitignore`, `.cursor/rules/` sowie `.claude/skills/` und `.cursor/skills/` (inhaltsgleich).
-3. Ersetze alle Projekt-Platzhalter in eckigen Klammern sowie `YYYY-MM-DD` in `AGENTS.md`, `STATE.md`, `NOTES.md` und `ARCHITEKTUR.md` durch konkrete Angaben des Projekts (bewusste Ausfüll-Felder im Start-Prompt und in `neuer-chat-uebergabe/SKILL.md` bleiben als Vorlage stehen).
-4. Passe die Speicher-Entscheidung in `ARCHITEKTUR.md` anhand der Entscheidungstabelle aus `vorlage/.claude/skills/architektur-entscheiden/SKILL.md` an: einzelne Person oder reine Lese-Seite mit festen Daten bekommt JSON-Datei oder `localStorage`, gemeinsame Schreibdaten mehrerer Personen bekommen eine Datenbank, und bei Geld oder sensiblen Personendaten wird ein externer Anbieter statt Eigenbau gewählt.
-5. Trage unter «Modell-Routen» in `AGENTS.md` den Boss und die Prüfzugänge ein, die der Studierende nennt (andere Firma als der Boss, in seiner Reihenfolge), und teste jede CLI-Route mit dem Testaufruf aus `README.md`. Installation und Anmeldung erledigt der Studierende selbst; du erklärst nur die Schritte.
-6. Prüfe am Schluss, dass keine Projekt-Platzhalter übrig geblieben sind, dass `.claude/skills/` und `.cursor/skills/` identisch sind und dass die in `AGENTS.md` genannten Werkzeuge lokal verfügbar sind.
+3. Setze den Ordnernamen als Projektnamen und das heutige Datum für `YYYY-MM-DD` ein. Alle übrigen Platzhalter in eckigen Klammern (Ziel, Beschreibung) bleiben stehen, damit der Studierende sie später ausfüllt.
+4. Lass `ARCHITEKTUR.md` als Vorlage stehen. Die Entscheidung trifft der Studierende später mit dem Skill `architektur-entscheiden`, sobald die Idee steht.
+5. Trage Boss und Arbeiter unter «Modell-Routen» in `AGENTS.md` ein (Arbeiter von einer anderen Firma als der Boss) und teste eine CLI-Route mit dem Testaufruf aus `README.md`. Installation und Anmeldung erledigt der Studierende selbst; du erklärst nur die Schritte.
+6. Prüfe am Schluss, dass `.claude/skills/` und `.cursor/skills/` identisch sind und dass die in `AGENTS.md` genannten Werkzeuge lokal verfügbar sind.
 
 ## Prüfbefehle für dieses Repository selbst
 

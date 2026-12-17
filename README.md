@@ -4,32 +4,13 @@ Diese Sammlung gehört zur 90-minütigen Zusatzsession im Modul PROG1 an der ZHA
 
 ## Der Start-Prompt für dein eigenes Projekt
 
-Öffne einen leeren Ordner für dein Projekt in einem Assistenten, der Dateien anlegen kann (Claude Code, Codex, Antigravity oder Cursor; ein reiner Web-Chat genügt dafür nicht), und schicke ihm diesen einen Satz. Er fragt dich dann selbst nach den fehlenden Angaben:
+Öffne einen leeren Ordner für dein Projekt in einem Assistenten, der Dateien anlegen kann (Claude Code, Codex, Antigravity oder Cursor; ein reiner Web-Chat genügt dafür nicht), und schicke ihm diesen einen Satz:
 
 ```text
-Lies https://github.com/sulimovp/ki-werkstatt (README, AGENTS.md und den Ordner vorlage/) und richte mein Projekt in diesem Ordner genau nach dem «Start-Prompt für dein eigenes Projekt» aus dem README ein. Frag mich zuerst nach Projektname, Ziel in einem Satz, meinem Boss (Haupt-Assistent) und meinen Prüfzugängen einer anderen Firma, statt etwas zu raten.
+Richte diesen Ordner genau nach https://github.com/sulimovp/ki-werkstatt ein (README, AGENTS.md und vorlage/). Frag mich nur zwei Dinge: Wer ist mein Boss (welcher Assistent mit welchem Abo) und wer ist mein Arbeiter (welches Modell einer anderen Firma, per CLI oder Web-Chat)? Alles andere lässt du als Platzhalter stehen.
 ```
 
-Wenn du die Angaben lieber gleich selbst einträgst, schickst du stattdessen den ausführlichen Prompt unten. Ändere darin nur die Zeilen in eckigen Klammern: Wer ein anderes Abo hat, trägt bei «Mein Boss» und «Meine Prüfzugänge» einfach die eigenen Werkzeuge ein, der Rest bleibt gleich.
-
-```text
-Lies im Repository https://github.com/sulimovp/ki-werkstatt zuerst AGENTS.md, den Ordner vorlage/
-und im README den Abschnitt «Boss und zweite Modellfamilie verbinden».
-Richte mein neues Projekt im Ordner [mein-projekt] genau nach dieser Struktur ein:
-AGENTS.md, CLAUDE.md, STATE.md, NOTES.md, ARCHITEKTUR.md, .gitignore, die Regeln und alle sechs Skills.
-Projektname: [Dein Projektname]
-Ziel in einem Satz: [Was es tut und für wen]
-Mein Boss (Haupt-Assistent): [z. B. Claude Code mit Claude Pro]
-Meine Prüfzugänge einer anderen Firma, in dieser Reihenfolge:
-[z. B. 1. Antigravity CLI mit meinem Google-Konto, 2. ChatGPT-Web-Chat manuell]
-(Falls ich nur ein Abo habe: «nur dieses eine Abo».)
-Trage Boss und Prüfzugänge unter «Modell-Routen» in AGENTS.md ein und teste jede CLI-Route
-mit dem Testaufruf aus dem README. Fehlt eine CLI oder die Anmeldung, erkläre mir die Schritte,
-statt die Route still zu überspringen. Ersetze alle Platzhalter, wähle die kleinste sinnvolle
-Stufe in ARCHITEKTUR.md und prüfe am Ende, dass alle Dateien, Regeln und Skills vollständig angelegt sind.
-```
-
-Installation und Anmeldung bei einer CLI machst du selbst, weil dabei dein Konto im Spiel ist; der Assistent erklärt dir nur die Schritte. Welche CLI zu welchem Abo passt, zeigt die Tabelle im nächsten Abschnitt.
+Mehr musst du nicht wissen. Projektname, Ziel und Architektur trägst du später ein, sobald deine Idee steht. Installation und Anmeldung einer CLI machst du selbst, weil dabei dein Konto im Spiel ist; der Assistent erklärt dir nur die Schritte. Welche CLI zu welchem Abo passt, zeigt die Tabelle im nächsten Abschnitt.
 
 ## Boss und zweite Modellfamilie verbinden
 

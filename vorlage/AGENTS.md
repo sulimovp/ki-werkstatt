@@ -29,10 +29,10 @@ python -m pytest -q
 
 ## Modell-Routen
 
-Trage hier einmalig ein, welches Werkzeug dein Boss (Haupt-Assistent) ist und in welcher Reihenfolge eine zweite Modellfamilie prüft. Der Skill `zweite-familie-pruefen` liest diese Liste:
+Trage hier einmalig ein, welches Werkzeug dein Boss (Haupt-Assistent) ist und welches Modell einer anderen Firma als Arbeiter prüft. Der Skill `zweite-familie-pruefen` liest diese Liste:
 
 - Boss (Haupt-Assistent): [z. B. Claude Code, Codex, Antigravity]
-- Prüfrouten (andere Firma als der Boss, in Reihenfolge):
+- Arbeiter (Modell einer anderen Firma als der Boss; bei Ausfall gilt die nächste Zeile):
   1. [z. B. `agy -p` (Google, Antigravity CLI)]
   2. [z. B. `codex exec` (OpenAI)]
   3. [z. B. Web-Chat manuell]
