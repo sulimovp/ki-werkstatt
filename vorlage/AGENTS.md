@@ -27,14 +27,25 @@ Kurze Beschreibung: [Ziel in einem Satz]
 python -m pytest -q
 ```
 
+## Modell-Routen
+
+Trage hier einmalig ein, welches Werkzeug dein Boss (Haupt-Assistent) ist und in welcher Reihenfolge eine zweite Modellfamilie prüft. Der Skill `zweite-familie-pruefen` liest diese Liste:
+
+- Boss (Haupt-Assistent): [z. B. Claude Code, Codex, Antigravity]
+- Prüfrouten (andere Firma als der Boss, in Reihenfolge):
+  1. [z. B. `agy -p` (Google, Antigravity CLI)]
+  2. [z. B. `codex exec` (OpenAI)]
+  3. [z. B. Web-Chat manuell]
+
 ## Grundregeln
 
 - Ein Chat pro klar abgegrenzter Aufgabe. Wird der Chat lang, nutze den Skill `neuer-chat-uebergabe`.
 - Behaupte nie «fertig» oder «Tests bestehen», ohne den Prüfbefehl frisch ausgeführt und die Ausgabe gelesen zu haben (Skill `frische-pruefung`).
+- An Schlüsselpunkten (Architektur, Sicherheit, vor einer Abgabe oder nach zwei gescheiterten Bug-Versuchen) prüft eine zweite Modellfamilie unabhängig mit (Skill `zweite-familie-pruefen`).
 - Nutze für Routineprüfungen ein günstiges Arbeitsmodell und spare das stärkste Modell für Architektur- und Sicherheitsfragen auf.
 - Nenne in jedem Auftrag die Dateien, die gelesen werden sollen, statt «lies das ganze Projekt».
 - Bei mehreren Anläufen für einen Bug folgt vor dem Abschluss der Skill `aufraeumen-ohne-kruecken`.
-- Vor jedem Backend oder jeder Datenbank entsteht zuerst `ARCHITEKTUR.md` (Skill `architektur-entscheiden`).
+- Teste neue Ideen zuerst klein ohne Server (Skill `idee-testen`); vor jedem Backend oder jeder Datenbank entsteht zuerst `ARCHITEKTUR.md` (Skill `architektur-entscheiden`).
 - Geheimnisse (API-Schlüssel, Passwörter, `.env`) gehören nie in Code, Doku oder Git.
 
 ## Tu das nicht

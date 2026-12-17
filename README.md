@@ -2,18 +2,48 @@
 
 Diese Sammlung gehört zur 90-minütigen Zusatzsession im Modul PROG1 an der ZHAW. Sie richtet sich an Erstsemester-Studierende, die Python bis zu Funktionen, Listen, Dictionaries, Dateien und eigenen Modulen kennen und ChatGPT bisher vor allem in einzelnen losen Chats verwendet haben. Du kannst das gesamte Repository selbst lesen oder es direkt deiner eigenen KI als Bauplan für dein nächstes Projekt übergeben.
 
-## So gibst du dieses Repo deiner KI
+## Der Start-Prompt für dein eigenes Projekt
 
-Wenn du ein eigenes Projekt mit ChatGPT, Claude Code, Cursor oder Antigravity startest, kannst du dieses Repository lokal öffnen oder der KI zeigen und genau diesen Prompt verwenden:
+Kopiere diesen Prompt in deinen Haupt-Assistenten (zum Beispiel Claude Code, Codex, Antigravity oder Cursor), wenn du ein neues Projekt mit derselben Struktur aufsetzen willst. Ändere nur die Zeilen in eckigen Klammern: Wer ein anderes Abo hat, trägt bei «Mein Boss» und «Meine Prüfzugänge» einfach die eigenen Werkzeuge ein, der Rest bleibt gleich.
 
 ```text
-Lies AGENTS.md und den Ordner vorlage/ in diesem Repository.
-Richte mein neues Projekt im Ordner [mein-projekt] genau nach dieser Struktur ein.
+Lies im Repository https://github.com/sulimovp/ki-werkstatt zuerst AGENTS.md, den Ordner vorlage/
+und im README den Abschnitt «Boss und zweite Modellfamilie verbinden».
+Richte mein neues Projekt im Ordner [mein-projekt] genau nach dieser Struktur ein:
+AGENTS.md, CLAUDE.md, STATE.md, NOTES.md, ARCHITEKTUR.md, .gitignore, die Regeln und alle sechs Skills.
 Projektname: [Dein Projektname]
 Ziel in einem Satz: [Was es tut und für wen]
-Ersetze alle Platzhalter, wähle die kleinste sinnvolle Stufe in ARCHITEKTUR.md und prüfe am Ende,
-dass alle Dateien, Regeln und Skills vollständig angelegt sind.
+Mein Boss (Haupt-Assistent): [z. B. Claude Code mit Claude Pro]
+Meine Prüfzugänge einer anderen Firma, in dieser Reihenfolge:
+[z. B. 1. Antigravity CLI mit meinem Google-Konto, 2. ChatGPT-Web-Chat manuell]
+(Falls ich nur ein Abo habe: «nur dieses eine Abo».)
+Trage Boss und Prüfzugänge unter «Modell-Routen» in AGENTS.md ein und teste jede CLI-Route
+mit dem Testaufruf aus dem README. Fehlt eine CLI oder die Anmeldung, erkläre mir die Schritte,
+statt die Route still zu überspringen. Ersetze alle Platzhalter, wähle die kleinste sinnvolle
+Stufe in ARCHITEKTUR.md und prüfe am Ende, dass alle Dateien, Regeln und Skills vollständig angelegt sind.
 ```
+
+Installation und Anmeldung bei einer CLI machst du selbst, weil dabei dein Konto im Spiel ist; der Assistent erklärt dir nur die Schritte. Welche CLI zu welchem Abo passt, zeigt die Tabelle im nächsten Abschnitt.
+
+## Boss und zweite Modellfamilie verbinden
+
+An Schlüsselpunkten wie einer neuen `ARCHITEKTUR.md`, sicherheitsrelevantem Code oder vor einer Abgabe lohnt sich der Blick einer zweiten Modellfamilie, weil zwei getrennt trainierte Systeme selten am selben Denkfehler hängen bleiben (die Gründe und drei reale Fehlerfunde stehen in [modelle.md](modelle.md)). Welches Werkzeug als Boss (dein Haupt-Assistent) arbeitet, hängt von deinem Abo ab, etwa Claude Code, Codex, Antigravity oder Cursor. Statt Dateien jedes Mal von Hand in ein zweites Browserfenster zu kopieren, kann der Boss einmalig ein Modell einer anderen Firma direkt über die Befehlszeile (CLI, kurz für Command-Line Interface) ohne grafische Oberfläche (headless) aufrufen. Das zweite Modell liest dabei einen kurzen Auftrag, schreibt seine Antwort in eine Datei und beendet sich sofort wieder.
+
+Wähle für die Prüfung eine Route einer anderen Firma als deinen Boss und trage deine Reihenfolge einmalig unter «Modell-Routen» in `vorlage/AGENTS.md` ein:
+
+| Was du hast | Was du installierst | Testaufruf |
+|---|---|---|
+| Google-Konto, Gemini-App oder Google AI Pro/Ultra | Antigravity CLI (`install.ps1` / `install.sh`, danach `agy login`) | `agy -p "Antworte mit genau einem Wort: bereit."` |
+| Gemini-API-Schlüssel oder Code Assist | [Gemini CLI](https://github.com/google-gemini/gemini-cli) | `gemini -p "Antworte mit genau einem Wort: bereit."` |
+| ChatGPT Plus/Pro oder OpenAI-API-Schlüssel | OpenAI Codex CLI (`npm install -g @openai/codex`, danach `codex`) | `codex exec "Antworte mit genau einem Wort: bereit."` |
+| Claude Pro/Max oder Anthropic-API-Schlüssel | [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) | `claude -p "Antworte mit genau einem Wort: bereit."` |
+| Nichts zusätzlich | Kostenloser Web-Chat einer anderen Firma | `pruefung/auftrag.md` und Dateien einfügen |
+
+Die Installationsbefehle für Antigravity und Codex lauten: Unter Windows installierst du die Antigravity CLI in PowerShell mit `irm https://antigravity.google/cli/install.ps1 | iex` (unter macOS und Linux im Terminal mit `curl -fsSL https://antigravity.google/cli/install.sh | bash`) und prüfst sie mit `agy --version` und `agy login`. Für die Codex CLI nutzt du `npm install -g @openai/codex` (unter Windows alternativ `powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"`) und meldest dich beim ersten Start von `codex` mit deinem ChatGPT-Abo oder API-Schlüssel an.
+
+Der kostenlose Einzelzugang zu Gemini im Terminal ist am 18.06.2026 von der Gemini CLI zur Antigravity CLI gewechselt (der kostenlose Antigravity-Tarif enthält ein wöchentliches Kontingent mit Gemini 4 Hydrogen; die Gemini CLI richtet sich seither an kostenpflichtige Code-Assist-Angebote und API-Schlüssel). Bei Prüfungen gilt für alle CLIs die gleiche Vorsicht: `codex exec` läuft laut Dokumentation standardmässig schreibgeschützt (gib nie `--sandbox workspace-write` mit; ausserhalb von Git ergänze `--skip-git-repo-check`). Bei Antigravity gibt es keinen dokumentierten Nur-Lesen-Schalter (prüfe Optionen mit `agy --help`, nutze nie `--dangerously-skip-permissions`), und bei Claude Code prüfst du mit `claude --help`, wie du Schreibrechte abschaltest.
+
+Den vollständigen Ablauf vom Prüfauftrag über `git status`, den Umgang mit Ausfällen oder Kontingentgrenzen bis zur Auswertung der Funde enthält der Skill [vorlage/.claude/skills/zweite-familie-pruefen/SKILL.md](vorlage/.claude/skills/zweite-familie-pruefen/SKILL.md) (inhaltsgleich unter [vorlage/.cursor/skills/zweite-familie-pruefen/SKILL.md](vorlage/.cursor/skills/zweite-familie-pruefen/SKILL.md)). Wenn du nur ein einziges Abo hast, nutzt du als ehrlichen Rückfallweg einen frischen Chat derselben Familie ohne Verlauf (`frische-pruefung`) und vermerkst das offen in `NOTES.md`.
 
 ## Der rote Faden in acht Blöcken
 
@@ -34,7 +64,7 @@ Durch die ganze Lektion begleitet uns eine einzige Studierenden-Idee: ein «Scha
 |---|---|
 | [lektion/folien.html](lektion/folien.html) | Offline-Folien für die 90-Minuten-Session (Pfeiltasten, Hell- und Dunkelmodus) |
 | [lektion/ablauf_dozent.md](lektion/ablauf_dozent.md) | Vollständiger Dozenten-Leitfaden mit Minutenplan, Sprechtext, Demo-Prompts und Fallbacks |
-| [vorlage/](vorlage/) | Kopierfertiges Starterpaket mit `AGENTS.md`, `CLAUDE.md`, Regeln, fünf Skills, `STATE.md`, `NOTES.md` und `ARCHITEKTUR.md` |
+| [vorlage/](vorlage/) | Kopierfertiges Starterpaket mit `AGENTS.md`, `CLAUDE.md`, Regeln, sechs Skills, `STATE.md`, `NOTES.md` und `ARCHITEKTUR.md` |
 | [demos/attention/](demos/attention/) | Interaktive Attention-Demo (Spielzeugmodell, Ballast-Regler und echte GPT-2-Werte) |
 | [demos/prototyp-schach/](demos/prototyp-schach/) | Stufe 1 (statische Seite plus Prompts) und Stufe 2 (Architektur, Flask, SQLite und Tests) |
 | [demos/effizienter-code/](demos/effizienter-code/) | Drei Python-Paare auf PROG1-Niveau samt `pytest`-Nachweis |

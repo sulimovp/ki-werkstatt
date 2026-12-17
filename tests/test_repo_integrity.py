@@ -67,22 +67,39 @@ def test_vorlage_skills_identical_and_complete():
     claude_files = sorted(p.relative_to(claude_dir) for p in claude_dir.rglob("*") if p.is_file())
     cursor_files = sorted(p.relative_to(cursor_dir) for p in cursor_dir.rglob("*") if p.is_file())
     assert claude_files == cursor_files
-    assert len(claude_files) == 5
+    assert len(claude_files) == 6
 
     for rel in claude_files:
         c_bytes = (claude_dir / rel).read_bytes()
         u_bytes = (cursor_dir / rel).read_bytes()
         assert c_bytes == u_bytes, f"Skill mismatch: {rel}"
-        text = c_bytes.decode("utf-8")
+        text = c_bytes.decode("utf-8").replace("\r\n", "\n")
         assert text.startswith("---\n")
         assert "description:" in text
         assert "## Fertig, wenn" in text
 
 
+def test_vorlage_agents_lists_all_skills():
+    skills_dir = ROOT / "vorlage" / ".claude" / "skills"
+    skill_names = sorted(p.name for p in skills_dir.iterdir() if p.is_dir())
+    assert len(skill_names) == 6
+    agents_text = (ROOT / "vorlage" / "AGENTS.md").read_text(encoding="utf-8")
+    for name in skill_names:
+        assert name in agents_text, f"Skill {name!r} missing from vorlage/AGENTS.md"
+
+
 def test_agents_md_concise():
     for rel in ("AGENTS.md", "vorlage/AGENTS.md"):
         lines = (ROOT / rel).read_text(encoding="utf-8").splitlines()
-        assert len(lines) < 150, f"{rel} has {len(lines)} lines (>= 150)"
+        assert len(lines) < 120, f"{rel} has {len(lines)} lines (>= 120)"
+    vorlage_agents = (ROOT / "vorlage" / "AGENTS.md").read_text(encoding="utf-8")
+    assert "## Modell-Routen" in vorlage_agents
+
+
+def test_zweite_familie_skill_concise():
+    skill = ROOT / "vorlage" / ".claude" / "skills" / "zweite-familie-pruefen" / "SKILL.md"
+    lines = skill.read_text(encoding="utf-8").splitlines()
+    assert len(lines) <= 90, f"{skill} has {len(lines)} lines (> 90)"
 
 
 def test_chess_puzzles_valid_and_synced():
@@ -139,6 +156,9 @@ def test_swiss_german_and_no_em_dashes_in_deliverables():
         ROOT / "demos" / "prototyp-schach" / "stufe1" / "index.html",
         ROOT / "demos" / "prototyp-schach" / "stufe2" / "templates" / "index.html",
         ROOT / "demos" / "prototyp-schach" / "stufe2" / "ARCHITEKTUR.md",
+        ROOT / "vorlage" / "AGENTS.md",
+        ROOT / "vorlage" / ".claude" / "skills" / "zweite-familie-pruefen" / "SKILL.md",
+        ROOT / "vorlage" / ".cursor" / "skills" / "zweite-familie-pruefen" / "SKILL.md",
     ]
     for path in targets:
         text = path.read_text(encoding="utf-8")

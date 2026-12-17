@@ -25,7 +25,8 @@ Führe genau diese Schritte aus, wenn du ein neues Projekt für einen Studierend
 2. Kopiere die komplette Struktur aus `vorlage/` in den Zielordner: `AGENTS.md`, `CLAUDE.md`, `STATE.md`, `NOTES.md`, `ARCHITEKTUR.md`, `.gitignore`, `.cursor/rules/` sowie `.claude/skills/` und `.cursor/skills/` (inhaltsgleich).
 3. Ersetze alle Projekt-Platzhalter in eckigen Klammern sowie `YYYY-MM-DD` in `AGENTS.md`, `STATE.md`, `NOTES.md` und `ARCHITEKTUR.md` durch konkrete Angaben des Projekts (bewusste Ausfüll-Felder im Start-Prompt und in `neuer-chat-uebergabe/SKILL.md` bleiben als Vorlage stehen).
 4. Passe die Speicher-Entscheidung in `ARCHITEKTUR.md` anhand der Entscheidungstabelle aus `vorlage/.claude/skills/architektur-entscheiden/SKILL.md` an: einzelne Person oder reine Lese-Seite mit festen Daten bekommt JSON-Datei oder `localStorage`, gemeinsame Schreibdaten mehrerer Personen bekommen eine Datenbank, und bei Geld oder sensiblen Personendaten wird ein externer Anbieter statt Eigenbau gewählt.
-5. Prüfe am Schluss, dass keine Projekt-Platzhalter übrig geblieben sind, dass `.claude/skills/` und `.cursor/skills/` identisch sind und dass die in `AGENTS.md` genannten Werkzeuge lokal verfügbar sind.
+5. Trage unter «Modell-Routen» in `AGENTS.md` den Boss und die Prüfzugänge ein, die der Studierende nennt (andere Firma als der Boss, in seiner Reihenfolge), und teste jede CLI-Route mit dem Testaufruf aus `README.md`. Installation und Anmeldung erledigt der Studierende selbst; du erklärst nur die Schritte.
+6. Prüfe am Schluss, dass keine Projekt-Platzhalter übrig geblieben sind, dass `.claude/skills/` und `.cursor/skills/` identisch sind und dass die in `AGENTS.md` genannten Werkzeuge lokal verfügbar sind.
 
 ## Prüfbefehle für dieses Repository selbst
 

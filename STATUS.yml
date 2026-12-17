@@ -9,8 +9,8 @@ deadline: null
 next_gate: null
 best_result: null
 next_action: >-
-  Pavel tests both Arduino sketches on real hardware before the session; the repository goes to GitHub
-  under sulimovp for students.
+  Pavel tests both Arduino sketches on real hardware before the session. The repository is public at
+  https://github.com/sulimovp/ki-werkstatt for students.
 blocked_on: null
 runs: null
 links:
@@ -20,5 +20,5 @@ links:
   supersedes: []
 frozen: false
 plan: lektion/ablauf_dozent.md
-updated: 2026-12-12
-updated_by: week 14 session (course-style restyle with DE/EN and light/dark, checked by a fresh Neon, committed)
+updated: 2026-12-17
+updated_by: session 2026-12-17 (public GitHub repo created and main pushed)

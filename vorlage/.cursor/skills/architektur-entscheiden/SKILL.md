@@ -17,7 +17,7 @@ description: Lade diesen Skill, bevor du eine Datenbank, einen Server, Benutzerk
 
 1. Fülle `ARCHITEKTUR.md` aus, **bevor** die KI die erste Zeile Server- oder Datenbank-Code schreibt: Problem, gewählte Speicherart, mindestens eine verworfene Alternative, Datenmodell und bewusste Grenzen.
 2. Schreibe 3 bis 5 prüfbare Invarianten auf (z. B. «ungültige Eingaben geben HTTP 400», «Daten überleben Neustart») und lasse dazu direkt `pytest`-Tests anlegen.
-3. Öffne einen frischen Chat (möglichst aus einer zweiten Modellfamilie) ohne die bisherige Diskussion, gib ihm nur `ARCHITEKTUR.md` und frage nach den drei grössten Schwachstellen.
+3. Öffne einen frischen Chat (möglichst aus einer zweiten Modellfamilie) ohne die bisherige Diskussion, gib ihm nur `ARCHITEKTUR.md` und frage nach den drei grössten Schwachstellen. Wenn der Boss (dein Haupt-Assistent) diese Prüfung direkt über die Befehlszeile anstossen soll, nutze dafür den Skill `zweite-familie-pruefen`.
 
 ## Fertig, wenn
 

@@ -1,6 +1,6 @@
 # Quellenverzeichnis und geprüfte Fakten
 
-Alle externen Angaben in diesem Repository (Produktfunktionen, Modellnamen, GitHub-Sternzahlen, Lizenzen, Schachdatenbank und Forschungsarbeiten) wurden am **2026-12-11** direkt über offizielle Dokumentationen, die GitHub-API oder Verlagsseiten geprüft. Nicht verifizierbare Angaben wurden bewusst weggelassen.
+Alle externen Angaben in diesem Repository (Produktfunktionen, Modellnamen, GitHub-Sternzahlen, Lizenzen, Schachdatenbank und Forschungsarbeiten) wurden am **2026-12-11** (sowie die CLI-Einträge für die zweite Modellfamilie am **2026-12-17**) direkt über offizielle Dokumentationen, die GitHub-API oder Verlagsseiten geprüft. Nicht verifizierbare Angaben wurden bewusst weggelassen.
 
 ## 1. Forschung zu Aufmerksamkeit und langem Kontext (Block 2)
 
@@ -11,7 +11,7 @@ Alle externen Angaben in diesem Repository (Produktfunktionen, Modellnamen, GitH
 | NoLiMa | Ali Modarressi, Hanieh Deilamsalehy, Franck Dernoncourt, Trung Bui, Ryan A. Rossi, Seunghyun Yoon und Hinrich Schütze: «NoLiMa: Long-Context Evaluation Beyond Literal Matching», ICML 2025 (ohne wörtliche Stichwort-Treffer fällt die Genauigkeit bei langen Kontexten stark ab). | https://arxiv.org/abs/2502.05167 | 2026-12-11 |
 | Context Rot | Kelly Hong, Anton Troynikov und Jeff Huber (Chroma Research): «Context Rot: How Increasing Input Tokens Impacts LLM Performance», Juli 2025 (steigende Token-Zahl verschlechtert die Zuverlässigkeit auch bei gleichbleibender Aufgabe). | https://www.trychroma.com/research/context-rot | 2026-12-11 |
 
-## 2. Produktfunktionen für Projekte, Regeln und Skills (Block 3)
+## 2. Produktfunktionen für Projekte, Regeln, Skills und CLIs (Blöcke 3 und 6)
 
 | Produkt und Funktion | Geprüfte Kerneigenschaft | Offizielle URL | Lesedatum |
 |---|---|---|---|
@@ -20,6 +20,10 @@ Alle externen Angaben in diesem Repository (Produktfunktionen, Modellnamen, GitH
 | Claude Code (`CLAUDE.md` und Skills) | Terminal-Agent mit `CLAUDE.md` als Einstieg und bedarfsgeladenen Skills (`SKILL.md`, Progressive Disclosure: zuerst nur Name und Beschreibung im Kontext). | https://code.claude.com/docs/en/overview und https://code.claude.com/docs/en/skills | 2026-12-11 |
 | Gemini Gems (Übergang zu Gemini Skills) | Wiederverwendbare benutzerdefinierte Assistenten mit Anweisungen und Wissensdateien; Google führt Gemini Skills als Nachfolger ein: Seit dem 17.11.2026 liegen Gems in der App unter Einstellungen; für Workspace-Konten fallen Gems frühestens am 1.3.2027 (Business und Enterprise) beziehungsweise am 1.6.2027 (Education) weg. | https://support.google.com/gemini/answer/15235603 und https://www.androidauthority.com/gemini-gems-phase-out-timeline-3717503/ | 2026-12-11 |
 | Google Antigravity | Agent-Entwicklungsumgebung mit Workspaces, Modellwahl (u. a. Gemini 4) sowie Regeln und Skills. | https://antigravity.google/docs/overview/ | 2026-12-11 |
+| Google Antigravity CLI (Headless-Aufruf und Tarif) | Installation per PowerShell (`install.ps1`) oder Shell (`install.sh`), Prüfung mit `agy --version`, Anmeldung über `agy login` (Google-Konto), Einzelaufruf mit `agy -p "..."` (auch `--print`, `--prompt`); kostenloser Tarif mit wöchentlichem Kontingent und Gemini 4 Hydrogen; kein dokumentierter Nur-Lesen-Schalter. | https://antigravity.google/docs/getting-started , https://antigravity.google/docs/cli/headless und https://antigravity.google/docs/plans | 2026-12-17 |
+| OpenAI Codex CLI (nicht-interaktiver Modus) | Installation über `npm install -g @openai/codex` (unter Windows auch per PowerShell-Skript), Anmeldung über `codex` mit kostenpflichtigem ChatGPT-Abo oder API-Schlüssel; Einzelaufruf über `codex exec` (Standard: schreibgeschützt; Prompt über Standardeingabe mit `-`, letzte Antwort in Datei mit `-o` / `--output-last-message`; ausserhalb eines Git-Repositories mit `--skip-git-repo-check`). | https://github.com/openai/codex und https://learn.chatgpt.com/docs/non-interactive-mode | 2026-12-17 |
+| Google Gemini CLI (Wechsel des kostenlosen Zugangs) | Laut README wechselte der kostenlose Einzelzugang am 2026-06-18 zur Antigravity CLI; die Gemini CLI richtet sich seither an kostenpflichtige Code-Assist-Angebote und API-Schlüssel. | https://github.com/google-gemini/gemini-cli | 2026-12-17 |
+| Claude Code (Headless-Aufruf als Prüfer) | Offizielle Claude-Code-Dokumentation für Einrichtung und nicht-interaktiven Einzelaufruf (`claude -p "..."`, mit Claude Pro/Max oder API-Schlüssel; Schreibrechte-Optionen laut `claude --help`). | https://docs.claude.com/en/docs/claude-code/overview | 2026-12-17 |
 | Cursor / Grok Build (`.cursor/rules`, `.cursor/skills`, `AGENTS.md`) | IDE-Regeln als `.cursor/rules/*.mdc` (mit `alwaysApply` oder `globs`), bedarfsgeladene Skills unter `.cursor/skills/*/SKILL.md` und Unterstützung für `AGENTS.md`. Hinweis: `cursor.com/docs/context/rules` leitet am 2026-12-11 auf `docs.grok.com/build/agents-window/rules` weiter (Startseite weiterhin `https://cursor.com/`). | https://cursor.com/ , https://docs.grok.com/build/agents-window/rules und https://docs.grok.com/build/agents-window/skills | 2026-12-11 |
 | `AGENTS.md` (offenes Format) | Werkzeugunabhängige Markdown-Einstiegsdatei für Coding-Agenten im Projekt-Hauptordner. | https://agents.md/ | 2026-12-11 |
 

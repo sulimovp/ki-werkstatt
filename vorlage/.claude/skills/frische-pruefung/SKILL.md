@@ -26,7 +26,7 @@ Prüfe auf echte Fehler, fehlende Randfälle und Abweichungen von ARCHITEKTUR.md
 Nenne zu jedem Fund Datei, Zeilennummer, Auswirkung und konkreten Fix. Verändere noch nichts.
 ```
 
-Prüfe danach in der Rolle des Auftraggebers jeden gemeldeten Fund selbst am Code, bevor du etwas umbaust.
+Prüfe danach in der Rolle des Auftraggebers jeden gemeldeten Fund selbst am Code, bevor du etwas umbaust. Wenn der Boss (dein Haupt-Assistent) an einem Schlüsselpunkt selbst eine zweite Modellfamilie über die Befehlszeile aufrufen soll, nutze dafür den Skill `zweite-familie-pruefen`.
 
 ## Fertig, wenn
 
