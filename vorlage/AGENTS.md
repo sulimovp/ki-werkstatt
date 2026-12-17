@@ -29,13 +29,7 @@ python -m pytest -q
 
 ## Modell-Routen
 
-Trage hier einmalig ein, welches Werkzeug dein Boss (Haupt-Assistent) ist und welches Modell einer anderen Firma als Arbeiter prüft. Der Skill `zweite-familie-pruefen` liest diese Liste:
-
-- Boss (Haupt-Assistent): [z. B. Claude Code, Codex, Antigravity]
-- Arbeiter (Modell einer anderen Firma als der Boss; bei Ausfall gilt die nächste Zeile):
-  1. [z. B. `agy -p` (Google, Antigravity CLI)]
-  2. [z. B. `codex exec` (OpenAI)]
-  3. [z. B. Web-Chat manuell]
+Boss und Arbeiter stehen in deinen globalen Regeln (Abschnitt «Modell-Routen»), die du einmal pro Rechner mit `EINRICHTEN.md` aus dem KI-Werkstatt-Repository eingerichtet hast. Braucht dieses Projekt einen anderen Arbeiter, trägst du ihn hier ein.
 
 ## Grundregeln
 

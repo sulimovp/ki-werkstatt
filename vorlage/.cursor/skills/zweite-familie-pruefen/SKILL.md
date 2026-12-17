@@ -5,7 +5,7 @@ description: Lade diesen Skill an Schlüsselpunkten (Architektur, Sicherheit, vo
 
 # Zweite Modellfamilie prüfen lassen
 
-An wichtigen Stellen lohnt sich der Blick einer zweiten Modellfamilie, also eines Modells einer anderen Firma als der Boss (dein Haupt-Assistent), weil zwei getrennt trainierte Systeme selten am selben Trugschluss hängen bleiben. Der Boss liest die festgelegten Prüfrouten aus dem Abschnitt «Modell-Routen» in `AGENTS.md` und startet die erste verfügbare Route einmalig über die Befehlszeile (CLI, kurz für Command-Line Interface) ohne grafische Oberfläche (headless).
+An wichtigen Stellen lohnt sich der Blick einer zweiten Modellfamilie, also eines Modells einer anderen Firma als der Boss (dein Haupt-Assistent), weil zwei getrennt trainierte Systeme selten am selben Trugschluss hängen bleiben. Der Boss liest die festgelegten Prüfrouten aus dem Abschnitt «Modell-Routen» in deinen globalen Regeln (bei Claude Code `~/.claude/CLAUDE.md`, sonst siehe `EINRICHTEN.md` im KI-Werkstatt-Repository) und startet die erste verfügbare Route einmalig über die Befehlszeile (CLI, kurz für Command-Line Interface) ohne grafische Oberfläche (headless).
 
 ## Wann dieser Skill gilt
 
@@ -27,7 +27,7 @@ Führe `git status` aus und stelle sicher, dass dein Arbeitsstand sauber oder co
 
 ## Schritt 3: Ein einzelner Headless-Aufruf nach `AGENTS.md`
 
-Nimm die erste passende Route aus «Modell-Routen» in `AGENTS.md`, die von einer anderen Firma stammt als der Boss, und speichere die Antwort unter `pruefung/antwort_<familie>.md`:
+Nimm die erste passende Route aus «Modell-Routen» in deinen globalen Regeln, die von einer anderen Firma stammt als der Boss, und speichere die Antwort unter `pruefung/antwort_<familie>.md`:
 
 ```powershell
 # Set-Content speichert die Antwort als UTF-8 (das einfache > erzeugt in Windows PowerShell 5.1 UTF-16)
@@ -49,7 +49,7 @@ Schreibschutz pro Werkzeug: Bei `codex exec` gilt laut Dokumentation standardmä
 
 ## Wenn das Modell nicht erreichbar ist
 
-Meldet die CLI HTTP 503, «no capacity», «model not available» oder ein erreichtes Nutzungslimit, warte einige Minuten und versuche denselben Aufruf genau einmal erneut. Schlägt auch der zweite Versuch fehl, wechsle zur nächsten Route aus «Modell-Routen» in `AGENTS.md`. Auch ein kleineres Modell derselben CLI über deren Modell-Option (prüfe mit `--help`) zählt als eigene Route. Überspringe die Prüfung niemals still, sondern notiere in `NOTES.md`, welche Route tatsächlich geprüft hat.
+Meldet die CLI HTTP 503, «no capacity», «model not available» oder ein erreichtes Nutzungslimit, warte einige Minuten und versuche denselben Aufruf genau einmal erneut. Schlägt auch der zweite Versuch fehl, wechsle zur nächsten Route aus «Modell-Routen» in deinen globalen Regeln. Auch ein kleineres Modell derselben CLI über deren Modell-Option (prüfe mit `--help`) zählt als eigene Route. Überspringe die Prüfung niemals still, sondern notiere in `NOTES.md`, welche Route tatsächlich geprüft hat.
 
 ## Manueller Web-Chat oder nur ein Abo
 

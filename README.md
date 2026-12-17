@@ -2,21 +2,25 @@
 
 Diese Sammlung gehört zur 90-minütigen Zusatzsession im Modul PROG1 an der ZHAW. Sie richtet sich an Erstsemester-Studierende, die Python bis zu Funktionen, Listen, Dictionaries, Dateien und eigenen Modulen kennen und ChatGPT bisher vor allem in einzelnen losen Chats verwendet haben. Du kannst das gesamte Repository selbst lesen oder es direkt deiner eigenen KI als Bauplan für dein nächstes Projekt übergeben.
 
-## Der Start-Prompt für dein eigenes Projekt
+## In einem Satz startklar
 
-Öffne einen leeren Ordner für dein Projekt in einem Assistenten, der Dateien anlegen kann (Claude Code, Codex, Antigravity oder Cursor; ein reiner Web-Chat genügt dafür nicht), und schicke ihm diesen einen Satz:
+Du richtest einmal deinen Rechner ein, danach gelten Regeln, Skills und dein Arbeiter in jedem Projekt automatisch. Arbeite in einem Assistenten, der Dateien anlegen und Befehle ausführen kann (Claude Code, Codex, Antigravity oder Cursor); ein reiner Web-Chat genügt dafür nicht.
+
+**Einmal pro Rechner.** Öffne deinen Assistenten in einem beliebigen Ordner, ersetze die zwei Angaben und schicke diesen Satz:
 
 ```text
-Richte diesen Ordner genau nach https://github.com/sulimovp/ki-werkstatt ein (README, AGENTS.md und vorlage/). Frag mich nur zwei Dinge: Wer ist mein Boss (welcher Assistent mit welchem Abo) und wer ist mein Arbeiter (welches Modell einer anderen Firma, per CLI oder Web-Chat)? Alles andere lässt du als Platzhalter stehen.
+Richte meinen Rechner genau nach https://github.com/sulimovp/ki-werkstatt/blob/main/EINRICHTEN.md ein. Boss: Claude Code. Arbeiter: Antigravity CLI.
 ```
 
-Mehr musst du nicht wissen. Projektname, Ziel und Architektur trägst du später ein, sobald deine Idee steht. Installation und Anmeldung einer CLI machst du selbst, weil dabei dein Konto im Spiel ist; der Assistent erklärt dir nur die Schritte. Welche CLI zu welchem Abo passt, zeigt die Tabelle im nächsten Abschnitt.
+Der Assistent installiert die Regeln und die sechs Skills global, sodass sie in allen deinen Projekten gelten, trägt Boss und Arbeiter ein und testet die Brücke zum Arbeiter. Installation und Anmeldung einer CLI machst du selbst, weil dabei dein Konto im Spiel ist; der Assistent erklärt dir nur die Schritte. Welcher Arbeiter zu welchem Abo passt, zeigt die Tabelle im nächsten Abschnitt.
 
-## Boss und zweite Modellfamilie verbinden
+**Danach arbeitest du einfach.** Öffne deinen Assistenten in irgendeinem Projektordner, ob neu oder bestehend, und schreibe direkt deine Aufgabe. Die Regeln, Skills und der Arbeiter gelten dort automatisch. Beim ersten richtigen Arbeitsschritt legt der Assistent `STATE.md` und `NOTES.md` selbst an, ohne dich etwas zu fragen. Wer ein Projekt bewusst sauber beginnen will, kann optional mit «Neues Projekt: [deine Idee in einem Satz]» starten.
+
+## Boss und Arbeiter verbinden
 
 An Schlüsselpunkten wie einer neuen `ARCHITEKTUR.md`, sicherheitsrelevantem Code oder vor einer Abgabe lohnt sich der Blick einer zweiten Modellfamilie, weil zwei getrennt trainierte Systeme selten am selben Denkfehler hängen bleiben (die Gründe und drei reale Fehlerfunde stehen in [modelle.md](modelle.md)). Welches Werkzeug als Boss (dein Haupt-Assistent) arbeitet, hängt von deinem Abo ab, etwa Claude Code, Codex, Antigravity oder Cursor. Statt Dateien jedes Mal von Hand in ein zweites Browserfenster zu kopieren, kann der Boss einmalig ein Modell einer anderen Firma direkt über die Befehlszeile (CLI, kurz für Command-Line Interface) ohne grafische Oberfläche (headless) aufrufen. Das zweite Modell liest dabei einen kurzen Auftrag, schreibt seine Antwort in eine Datei und beendet sich sofort wieder.
 
-Wähle für die Prüfung eine Route einer anderen Firma als deinen Boss und trage deine Reihenfolge einmalig unter «Modell-Routen» in `vorlage/AGENTS.md` ein:
+Wähle für die Prüfung eine Route einer anderen Firma als deinen Boss und nenne sie in Schritt 1 als Arbeiter:
 
 | Was du hast | Was du installierst | Testaufruf |
 |---|---|---|
@@ -51,6 +55,7 @@ Durch die ganze Lektion begleitet uns eine einzige Studierenden-Idee: ein «Scha
 |---|---|
 | [lektion/folien.html](lektion/folien.html) | Offline-Folien für die 90-Minuten-Session (Pfeiltasten, Hell- und Dunkelmodus) |
 | [lektion/ablauf_dozent.md](lektion/ablauf_dozent.md) | Vollständiger Dozenten-Leitfaden mit Minutenplan, Sprechtext, Demo-Prompts und Fallbacks |
+| [EINRICHTEN.md](EINRICHTEN.md) und [global/REGELN.md](global/REGELN.md) | Auftrag an den Assistenten für die einmalige Einrichtung und die globalen Regeln, die dabei installiert werden |
 | [vorlage/](vorlage/) | Kopierfertiges Starterpaket mit `AGENTS.md`, `CLAUDE.md`, Regeln, sechs Skills, `STATE.md`, `NOTES.md` und `ARCHITEKTUR.md` |
 | [demos/attention/](demos/attention/) | Interaktive Attention-Demo (Spielzeugmodell, Ballast-Regler und echte GPT-2-Werte) |
 | [demos/prototyp-schach/](demos/prototyp-schach/) | Stufe 1 (statische Seite plus Prompts) und Stufe 2 (Architektur, Flask, SQLite und Tests) |

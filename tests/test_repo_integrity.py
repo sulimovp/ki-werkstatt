@@ -92,8 +92,12 @@ def test_agents_md_concise():
     for rel in ("AGENTS.md", "vorlage/AGENTS.md"):
         lines = (ROOT / rel).read_text(encoding="utf-8").splitlines()
         assert len(lines) < 120, f"{rel} has {len(lines)} lines (>= 120)"
-    vorlage_agents = (ROOT / "vorlage" / "AGENTS.md").read_text(encoding="utf-8")
-    assert "## Modell-Routen" in vorlage_agents
+    regeln = (ROOT / "global" / "REGELN.md").read_text(encoding="utf-8")
+    assert "## Modell-Routen" in regeln and "[Boss]" in regeln and "[Arbeiter]" in regeln
+    assert regeln.startswith("<!-- ki-werkstatt start -->") and regeln.rstrip().endswith("<!-- ki-werkstatt end -->")
+    assert len(regeln.splitlines()) < 120
+    einrichten = (ROOT / "EINRICHTEN.md").read_text(encoding="utf-8")
+    assert "global/REGELN.md" in einrichten and "vorlage/.claude/skills/" in einrichten
 
 
 def test_zweite_familie_skill_concise():
@@ -157,6 +161,8 @@ def test_swiss_german_and_no_em_dashes_in_deliverables():
         ROOT / "demos" / "prototyp-schach" / "stufe2" / "templates" / "index.html",
         ROOT / "demos" / "prototyp-schach" / "stufe2" / "ARCHITEKTUR.md",
         ROOT / "vorlage" / "AGENTS.md",
+        ROOT / "EINRICHTEN.md",
+        ROOT / "global" / "REGELN.md",
         ROOT / "vorlage" / ".claude" / "skills" / "zweite-familie-pruefen" / "SKILL.md",
         ROOT / "vorlage" / ".cursor" / "skills" / "zweite-familie-pruefen" / "SKILL.md",
     ]
