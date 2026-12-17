@@ -5,7 +5,7 @@ description: Lade diesen Skill, wenn ein Chat lang wird, das Thema wechselt oder
 
 # Neuer Chat mit 10-Zeilen-Übergabe
 
-Sobald ein Chat viele Nachrichten oder mehrere Teilaufgaben enthält, verdünnt der alte Verlauf die Aufmerksamkeit des Modells. Statt im langen Thread weiterzudiskutieren, schliesst du ihn sauber ab und startest neu.
+Sobald ein Chat viele Nachrichten oder mehrere Teilaufgaben enthält, verdünnt der alte Verlauf die Aufmerksamkeit des Modells. Statt im langen Thread weiterzudiskutieren, schliesst du ihn sauber ab und startest neu. Ein langer Chat belastet ausserdem dein Nutzungslimit, weil das Modell bei jeder Nachricht und bei jedem Werkzeugschritt den ganzen bisherigen Verlauf erneut liest.
 
 ## Ablauf
 

@@ -13,7 +13,7 @@ Dieses Repository gehört zur PROG1-Zusatzsession «KI-Werkstatt» an der ZHAW. 
 | Laufendes Beispiel: Schach-Puzzle-Duell (Stufe 1 und 2) | `demos/prototyp-schach/` |
 | Drei Vorher/Nachher-Paare ohne Krücken | `demos/effizienter-code/` |
 | Arduino-Reaktionsspiel (Sketch, Logiktests, Wokwi) | `demos/arduino-reaktionsspiel/` |
-| Rollenmodell, Modellstufen und Cross-Family-Beispiele | `modelle.md` |
+| Rollenmodell, Modellstufen, Cross-Family-Beispiele und Umgang mit dem Nutzungslimit | `modelle.md` |
 | Projektideen mit Architektur-Entscheidungen | `ideen.md` |
 | Alle externen Fakten mit URL und Lesedatum | `quellen.md` |
 

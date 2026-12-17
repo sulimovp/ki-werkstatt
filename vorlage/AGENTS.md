@@ -31,6 +31,8 @@ python -m pytest -q
 
 - Ein Chat pro klar abgegrenzter Aufgabe. Wird der Chat lang, nutze den Skill `neuer-chat-uebergabe`.
 - Behaupte nie «fertig» oder «Tests bestehen», ohne den Prüfbefehl frisch ausgeführt und die Ausgabe gelesen zu haben (Skill `frische-pruefung`).
+- Nutze für Routineprüfungen ein günstiges Arbeitsmodell und spare das stärkste Modell für Architektur- und Sicherheitsfragen auf.
+- Nenne in jedem Auftrag die Dateien, die gelesen werden sollen, statt «lies das ganze Projekt».
 - Bei mehreren Anläufen für einen Bug folgt vor dem Abschluss der Skill `aufraeumen-ohne-kruecken`.
 - Vor jedem Backend oder jeder Datenbank entsteht zuerst `ARCHITEKTUR.md` (Skill `architektur-entscheiden`).
 - Geheimnisse (API-Schlüssel, Passwörter, `.env`) gehören nie in Code, Doku oder Git.
