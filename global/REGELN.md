@@ -14,7 +14,9 @@ Den Ablauf einer Prüfung beschreibt der Skill `zweite-familie-pruefen`.
 
 ## Grundregeln
 
-- Ein Chat pro klar abgegrenzter Aufgabe. Wird der Chat lang, nutze den Skill `neuer-chat-uebergabe`.
+- Ein Chat pro klar abgegrenzter Aufgabe. Wird der Chat lang oder ist ein Arbeitsschritt fertig, schlägst du von dir aus einen neuen Chat vor und gibst mir die ausgefüllte Übergabe gleich als Textblock zum Kopieren (Skill `neuer-chat-uebergabe`).
+- Korrigiere ich dich, landet die Korrektur noch am selben Tag dort, wo sie künftig wirkt: als Regel in `AGENTS.md`, als Schritt in einem Skill oder als Test. Eine Korrektur, die nur im Chat steht, ist im nächsten Chat vergessen.
+- Merke ich, dass etwas nicht stimmt, kann aber nicht sagen was, misst du zuerst (Ausgabe, Log, Test, Zeitmessung) und nennst die Ursache mit Zahlen, bevor du etwas änderst.
 - Behaupte nie «fertig» oder «Tests bestehen», ohne den Prüfbefehl frisch ausgeführt und die Ausgabe gelesen zu haben (Skill `frische-pruefung`).
 - An Schlüsselpunkten (Architektur, Sicherheit, vor einer Abgabe oder nach zwei gescheiterten Bug-Versuchen) prüft der Arbeiter unabhängig mit (Skill `zweite-familie-pruefen`).
 - Nutze für Routinearbeit ein günstiges Modell und spare das stärkste Modell für Architektur- und Sicherheitsfragen auf.

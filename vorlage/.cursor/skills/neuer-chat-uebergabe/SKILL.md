@@ -13,6 +13,8 @@ Sobald ein Chat viele Nachrichten oder mehrere Teilaufgaben enthält, verdünnt 
 2. Fülle die 10-Zeilen-Übergabe unten mit den echten Dateinamen und Ergebnissen aus.
 3. Öffne einen **neuen Chat** und füge genau diese 10 Zeilen als erste Nachricht ein.
 
+Schlägt die KI selbst einen neuen Chat vor, erledigt sie Schritt 1 und 2 und gibt die ausgefüllte Übergabe in einem einzigen Textblock aus, den du nur noch kopierst. Ein blosses «mach besser einen neuen Chat auf» ohne diesen Block zählt nicht: Dann müsstest du den Stand aus dem Gedächtnis zusammensuchen, und genau dabei gehen Entscheidungen verloren.
+
 ## 10-Zeilen-Vorlage für den frischen Chat
 
 ```text
