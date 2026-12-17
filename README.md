@@ -4,7 +4,13 @@ Diese Sammlung gehört zur 90-minütigen Zusatzsession im Modul PROG1 an der ZHA
 
 ## Der Start-Prompt für dein eigenes Projekt
 
-Kopiere diesen Prompt in deinen Haupt-Assistenten (zum Beispiel Claude Code, Codex, Antigravity oder Cursor), wenn du ein neues Projekt mit derselben Struktur aufsetzen willst. Ändere nur die Zeilen in eckigen Klammern: Wer ein anderes Abo hat, trägt bei «Mein Boss» und «Meine Prüfzugänge» einfach die eigenen Werkzeuge ein, der Rest bleibt gleich.
+Öffne einen leeren Ordner für dein Projekt in einem Assistenten, der Dateien anlegen kann (Claude Code, Codex, Antigravity oder Cursor; ein reiner Web-Chat genügt dafür nicht), und schicke ihm diesen einen Satz. Er fragt dich dann selbst nach den fehlenden Angaben:
+
+```text
+Lies https://github.com/sulimovp/ki-werkstatt (README, AGENTS.md und den Ordner vorlage/) und richte mein Projekt in diesem Ordner genau nach dem «Start-Prompt für dein eigenes Projekt» aus dem README ein. Frag mich zuerst nach Projektname, Ziel in einem Satz, meinem Boss (Haupt-Assistent) und meinen Prüfzugängen einer anderen Firma, statt etwas zu raten.
+```
+
+Wenn du die Angaben lieber gleich selbst einträgst, kopiere stattdessen den ausführlichen Prompt. Kopiere diesen Prompt in deinen Haupt-Assistenten (zum Beispiel Claude Code, Codex, Antigravity oder Cursor), wenn du ein neues Projekt mit derselben Struktur aufsetzen willst. Ändere nur die Zeilen in eckigen Klammern: Wer ein anderes Abo hat, trägt bei «Mein Boss» und «Meine Prüfzugänge» einfach die eigenen Werkzeuge ein, der Rest bleibt gleich.
 
 ```text
 Lies im Repository https://github.com/sulimovp/ki-werkstatt zuerst AGENTS.md, den Ordner vorlage/
